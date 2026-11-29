@@ -1,0 +1,1675 @@
+/* ===================================================================
+   Tudo neste arquivo é escopado dentro de ".hydro-dash" de propósito,
+   seguindo o mesmo padrão usado nas demais telas do sistema.
+   =================================================================== */
+
+/* A margem padrão do navegador (8 px) aparecia como uma faixa sem fundo em
+   cima e à esquerda da tela, bem visível no tema escuro. */
+body {
+    margin: 0;
+}
+
+/* --hydra-zoom vem de js/font-size.js, que aplica "zoom" no body para o
+   ajuste de fonte (A-/A+). O zoom também encolhe 100vh: com a fonte menor, a
+   barra lateral e o fundo da página terminavam antes do fim da janela. As
+   alturas de tela abaixo dividem pelo zoom para ocupar a janela inteira. */
+
+.hydro-dash {
+    --navy-900: #152e6d;
+    --navy-800: #1d3a86;
+    --navy-active: #152e6d;
+    --navy-hover: #0f2354;
+    --ink: #16213e;
+    --muted: #697184;
+    --muted-soft: #93a0c9;
+    --bg: #fafafa;
+    --card: #ffffff;
+    --border: #e7e9f2;
+    --green: #149e52;
+    --green-bg: #f2fdf7;
+    --amber: #b98523;
+    --amber-bg: #fef8ef;
+    --red: #e24c5c;
+    --red-bg: #fff2f3;
+    --blue: #5e81f4;
+    --blue-bg: #eff2fe;
+    /* Tons de apoio (hover, linha de tabela, miniaturas, campos). O tema
+       escuro (css/tema-escuro.css) redefine só estas variáveis. */
+    --surface-hover: #f6f7fb;
+    --row-hover: #fafbfd;
+    --soft: #f1f3f9;
+    --input-bg: #fff;
+    --red-border: #f6c9ce;
+    --amber-border: #f3dcae;
+    --accent-leaf: #8dce0c;
+    --shadow-card: 0 1px 2px rgba(13, 26, 61, .04), 0 10px 26px -16px rgba(13, 26, 61, .16);
+    --shadow-pop: 0 20px 50px -20px rgba(13, 26, 61, .35);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.4;
+}
+
+.hydro-dash,
+.hydro-dash * {
+    box-sizing: border-box;
+}
+
+.hydro-dash h1,
+.hydro-dash h2,
+.hydro-dash p,
+.hydro-dash ul {
+    margin: 0;
+}
+
+.hydro-dash ul {
+    list-style: none;
+    padding: 0;
+}
+
+.hydro-dash a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.hydro-dash button {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.hydro-dash input {
+    font-family: inherit;
+}
+
+/* ============ Ícones ============ */
+.hydro-ic {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background-color: currentColor;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    flex-shrink: 0;
+}
+
+.hydro-ic-home {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M9 20v-6h6v6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 11l9-8 9 8'/%3E%3Cpath d='M5 10v10h14V10'/%3E%3Cpath d='M9 20v-6h6v6'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-drawer {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='1.5'/%3E%3Cpath d='M3 12h18M10 12v2h4v-2'/%3E%3Cpath d='M7 7l2-3h6l2 3'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='1.5'/%3E%3Cpath d='M3 12h18M10 12v2h4v-2'/%3E%3Cpath d='M7 7l2-3h6l2 3'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-cart {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1'/%3E%3Ccircle cx='17' cy='20' r='1'/%3E%3Cpath d='M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.6L20 8H6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='20' r='1'/%3E%3Ccircle cx='17' cy='20' r='1'/%3E%3Cpath d='M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.4a2 2 0 0 0 2-1.6L20 8H6'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-box {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5Z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5Z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-inventory {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M3 11h18'/%3E%3Cpath d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='7' width='18' height='13' rx='2'/%3E%3Cpath d='M3 11h18'/%3E%3Cpath d='M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-camera {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-2h6l2 2h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-2h6l2 2h3v11H4z'/%3E%3Ccircle cx='12' cy='13.5' r='3.5'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-exit {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4'/%3E%3Cpath d='M16 17l5-5-5-5'/%3E%3Cpath d='M21 12H9'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-search {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M21 21l-4.3-4.3'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-gear {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9c.2.7.8 1.2 1.6 1.3H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.7Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.6V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.6-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.7 9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.6 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9c.2.7.8 1.2 1.6 1.3H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.7Z'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-bell {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9'/%3E%3Cpath d='M13.7 21a2 2 0 0 1-3.4 0'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9'/%3E%3Cpath d='M13.7 21a2 2 0 0 1-3.4 0'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-pencil {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-trash {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2'/%3E%3Cpath d='M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-plus {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-minus {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-cash {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='20' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M6 10v.01M18 14v.01'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='6' width='20' height='12' rx='2'/%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M6 10v.01M18 14v.01'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-card {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='M2 10h20'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='5' width='20' height='14' rx='2'/%3E%3Cpath d='M2 10h20'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-pix {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 3.5 3.5 8.5a2.4 2.4 0 0 0 0 3.4l5 5a2.4 2.4 0 0 0 3.4 0l5-5a2.4 2.4 0 0 0 0-3.4l-5-5a2.4 2.4 0 0 0-3.4 0Z'/%3E%3Cpath d='M9 9h.01M15 15h.01'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 3.5 3.5 8.5a2.4 2.4 0 0 0 0 3.4l5 5a2.4 2.4 0 0 0 3.4 0l5-5a2.4 2.4 0 0 0 0-3.4l-5-5a2.4 2.4 0 0 0-3.4 0Z'/%3E%3Cpath d='M9 9h.01M15 15h.01'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-receipt {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12v20l-3-2-3 2-3-2-3 2Z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 2h12v20l-3-2-3 2-3-2-3 2Z'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-trending-up {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 17l6-6 4 4 8-8'/%3E%3Cpath d='M15 7h6v6'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-trending-down {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l6 6 4-4 8 8'/%3E%3Cpath d='M15 17h6v-6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7l6 6 4-4 8 8'/%3E%3Cpath d='M15 17h6v-6'/%3E%3C/svg%3E");
+}
+
+.hydro-ic-package {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5Z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 8l-9-5-9 5 9 5 9-5Z'/%3E%3Cpath d='M3 8v8l9 5 9-5V8'/%3E%3Cpath d='M12 13v8'/%3E%3C/svg%3E");
+}
+
+/* Icone do item "Cargos" da barra lateral. Sem esta regra o <i> fica sem
+   mask-image e aparece como um quadrado solido no menu. */
+.hydro-ic-shield {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E");
+}
+
+/* ============ Layout ============ */
+.hydro-app {
+    display: flex;
+    min-height: calc(100vh / var(--hydra-zoom, 1));
+    min-height: calc(100dvh / var(--hydra-zoom, 1));
+}
+
+.hydro-sidebar {
+    width: 250px;
+    flex-shrink: 0;
+    background: var(--card);
+    border-right: 1px solid var(--border);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    padding: 26px 18px;
+    position: sticky;
+    top: 0;
+    height: calc(100vh / var(--hydra-zoom, 1));
+    height: calc(100dvh / var(--hydra-zoom, 1));
+    overflow-y: auto;
+    z-index: 40;
+}
+
+.hydro-brand {
+    display: flex;
+    align-items: center;
+    padding: 4px 10px 26px;
+}
+
+.hydro-brand img {
+    display: block;
+    max-width: 100%;
+    height: 32px;
+    width: auto;
+    object-fit: contain;
+}
+
+.hydro-menu-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--muted-soft);
+    text-transform: uppercase;
+    padding: 0 10px;
+    margin-bottom: 10px;
+}
+
+.hydro-menu ul {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hydro-menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--navy-900);
+    transition: background .15s ease, color .15s ease;
+}
+
+.hydro-menu a:hover {
+    background: var(--bg);
+    color: var(--navy-900);
+}
+
+.hydro-menu a.hydro-active {
+    background: var(--navy-active);
+    color: #fff;
+    font-weight: 600;
+}
+
+.hydro-menu a .hydro-ic {
+    color: inherit;
+}
+
+.hydro-menu-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+/* ============ Main ============ */
+.hydro-main {
+    flex: 1;
+    min-width: 0;
+    padding: 30px 36px 60px;
+}
+
+.hydro-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--border);
+}
+
+.hydro-topbar h1 {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--navy-900);
+}
+
+.hydro-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    /* Com sino + filial + avatar (e, antes, "Configurar alertas") a fila passava de
+       360px e estourava no celular; agora quebra para a linha de baixo. */
+    flex-wrap: wrap;
+}
+
+.hydro-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--input-bg, #fff);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 14px;
+    width: 240px;
+    color: var(--muted);
+}
+
+.hydro-search .hydro-ic {
+    color: var(--muted-soft);
+}
+
+.hydro-search input {
+    border: none;
+    outline: none;
+    flex: 1;
+    font-size: 14px;
+    background: transparent;
+    color: var(--ink);
+}
+
+.hydro-search input::placeholder {
+    color: var(--muted-soft);
+}
+
+.hydro-icon-btn {
+    position: relative;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--card, #fff);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    transition: background .15s;
+}
+
+.hydro-icon-btn:hover {
+    background: var(--surface-hover, #f6f7fb);
+}
+
+.hydro-icon-btn-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+}
+
+.hydro-icon-btn-sm .hydro-ic {
+    width: 15px;
+    height: 15px;
+}
+
+.hydro-icon-btn-danger {
+    color: var(--red);
+}
+
+.hydro-icon-btn-danger:hover {
+    background: var(--red-bg);
+}
+
+.hydro-notif-dot {
+    position: absolute;
+    top: 9px;
+    right: 10px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    border: 2px solid var(--card, #fff);
+}
+
+.hydro-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.hydro-user-name {
+    max-width: 140px;
+    overflow: hidden;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+    .hydro-user-name {
+        display: none;
+    }
+}
+
+/* ============ Botões ============ */
+.hydro-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 18px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    transition: filter .15s, background .15s;
+    white-space: nowrap;
+}
+
+.hydro-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+
+.hydro-btn-primary {
+    background: var(--navy-active);
+    color: #fff;
+}
+
+.hydro-btn-primary:hover:not(:disabled) {
+    filter: brightness(1.08);
+}
+
+.hydro-btn-outline {
+    background: var(--card, #fff);
+    color: var(--navy-900);
+    border-color: var(--border);
+}
+
+.hydro-btn-outline:hover:not(:disabled) {
+    background: var(--surface-hover, #f6f7fb);
+}
+
+
+
+/* ============ KPIs ============ */
+.hydro-kpi-grid {
+    display: grid;
+    /* minmax(0, 1fr): sem isso o valor do cartão definia a largura mínima
+       da coluna, e a quarta coluna estourava a tela em notebooks de 1440 px. */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.hydro-kpi-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+}
+
+.hydro-kpi-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.hydro-kpi-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.hydro-kpi-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hydro-kpi-icon .hydro-ic {
+    width: 15px;
+    height: 15px;
+}
+
+.hydro-icon-blue {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.hydro-icon-green {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.hydro-icon-amber {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.hydro-kpi-more {
+    color: var(--muted-soft);
+    font-weight: 800;
+    letter-spacing: 1px;
+    line-height: 1;
+    padding: 4px;
+}
+
+.hydro-kpi-value-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 10px;
+}
+
+.hydro-kpi-value {
+    font-size: 25px;
+    font-weight: 800;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+}
+
+.hydro-kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hydro-kpi-delta-up {
+    color: var(--green);
+}
+
+.hydro-kpi-delta-down {
+    color: var(--red);
+}
+
+.hydro-kpi-delta-neutral {
+    color: var(--muted-soft);
+    font-weight: 600;
+}
+
+/* ============ Gráficos ============ */
+.hydro-charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 20px;
+    align-items: stretch;
+}
+
+.hydro-chart-card {
+    padding: 20px 22px 18px;
+    display: flex;
+    flex-direction: column;
+}
+
+.hydro-chart-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.hydro-chart-header h2 {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.hydro-chart-period {
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    white-space: nowrap;
+}
+
+.hydro-chart-body {
+    flex: 1;
+    min-height: 220px;
+    display: flex;
+}
+
+.hydro-chart-body svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.hydro-chart-legend {
+    display: flex;
+    gap: 18px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.hydro-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.hydro-legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.hydro-legend-in {
+    background: var(--green);
+}
+
+.hydro-legend-out {
+    background: var(--red);
+}
+
+.hydro-legend-soon {
+    background: var(--amber);
+}
+
+/* ============ Gráfico: produtos prestes a vencer ============
+   Uma barra por produto; quanto mais perto do vencimento, mais cheia.
+   Cada linha leva à tela Promoções já com o produto selecionado. */
+.hydro-expiring-list {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.hydro-expiring-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 72px;
+    align-items: center;
+    gap: 12px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+a.hydro-expiring-row:hover {
+    background: var(--bg);
+}
+
+.hydro-expiring-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--navy-900);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hydro-expiring-bar {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    overflow: hidden;
+}
+
+.hydro-expiring-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--amber);
+}
+
+.hydro-expiring-fill.hydro-expiring-urgent {
+    background: var(--red);
+}
+
+.hydro-expiring-days {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--amber);
+    text-align: right;
+    white-space: nowrap;
+}
+
+.hydro-expiring-days.hydro-expiring-urgent {
+    color: var(--red);
+}
+
+.hydro-expiring-more {
+    font-size: 12.5px;
+    color: var(--muted);
+    padding: 4px 8px 0;
+}
+
+.hydro-chart-cta {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--navy-900);
+    text-decoration: none;
+}
+
+.hydro-chart-cta:hover {
+    text-decoration: underline;
+}
+
+.hydro-chart-empty {
+    margin: auto;
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align: center;
+    padding: 30px 10px;
+}
+
+/* ============ Alertas de estoque ============ */
+.hydro-alerts-card {
+    padding: 22px 0 6px;
+}
+
+.hydro-alerts-header {
+    padding: 0 22px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.hydro-print-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.hydro-print-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: var(--ink);
+}
+
+.hydro-print-filter legend {
+    float: left;
+    padding: 0;
+    color: var(--muted);
+}
+
+.hydro-print-filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+}
+
+.hydro-btn-sm {
+    padding: 7px 12px;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.hydro-alerts-header h2 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy-900);
+}
+
+.hydro-table-scroll {
+    overflow-x: auto;
+}
+
+.hydro-col-actions {
+    text-align: right;
+}
+
+.hydro-dash table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+}
+
+.hydro-dash thead th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    color: var(--muted-soft);
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+.hydro-dash tbody td {
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.hydro-dash tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.hydro-dash tbody tr:hover {
+    background: var(--row-hover, #fafbfd);
+}
+
+.hydro-alert-product {
+    font-weight: 600;
+    color: var(--navy-900);
+}
+
+.hydro-alert-qty {
+    display: inline-flex;
+    min-width: 34px;
+    justify-content: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.hydro-alert-qty-critical {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.hydro-alert-qty-warning {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.hydro-alert-qty-ok {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.hydro-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.hydro-badge-ok {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+.hydro-badge-warning {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+.hydro-badge-critical {
+    background: var(--red-bg);
+    color: var(--red);
+}
+
+.hydro-view-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.hydro-view-link:hover {
+    filter: brightness(0.95);
+}
+
+.hydro-alert-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hydro-view-link-promo {
+    background: var(--amber-bg);
+    color: var(--amber);
+}
+
+/* "Atenção": no mínimo ou pouco acima dele. Azul, como no Controle de Estoque. */
+.hydro-badge-attention {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+.hydro-alert-qty-attention {
+    background: var(--blue-bg);
+    color: var(--blue);
+}
+
+/* Um card só na faixa de gráficos ocupa a largura toda. */
+.hydro-charts-grid > :only-child {
+    grid-column: 1 / -1;
+}
+
+/* Produtos que mais faturaram: lista com nome inteiro, barra e valores. */
+.hydro-top-list {
+    display: grid;
+    gap: 10px;
+    padding: 4px 2px;
+    /* O corpo do card é flex: sem a largura, a lista encolhia ao conteúdo. */
+    flex: 1;
+    align-content: start;
+}
+
+.hydro-top-row {
+    display: grid;
+    /* Colunas fixas: cada linha é uma grade própria, e com colunas "auto"
+       a barra começava em posições diferentes conforme o nome. */
+    grid-template-columns: minmax(150px, 280px) minmax(0, 1fr) 110px 80px;
+    align-items: center;
+    gap: 14px;
+    font-size: 13.5px;
+}
+
+.hydro-top-name {
+    color: var(--navy-900);
+    font-weight: 600;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.hydro-top-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--border);
+    overflow: hidden;
+}
+
+.hydro-top-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--muted-soft);
+}
+
+.hydro-top-first .hydro-top-fill {
+    background: var(--navy-active);
+}
+
+.hydro-top-valor {
+    font-weight: 700;
+    color: var(--navy-900);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.hydro-top-qtd {
+    color: var(--muted);
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    min-width: 64px;
+}
+
+@media (max-width: 640px) {
+    .hydro-top-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 4px 12px;
+    }
+
+    .hydro-top-name { grid-column: 1; grid-row: 1; }
+    .hydro-top-valor { grid-column: 2; grid-row: 1; }
+    .hydro-top-bar { grid-column: 1 / -1; grid-row: 2; }
+    .hydro-top-qtd { grid-column: 1 / -1; grid-row: 3; text-align: left; }
+}
+
+.hydro-alerts-empty {
+    padding: 30px 22px 26px;
+    color: var(--muted);
+    font-size: 13.5px;
+    text-align: center;
+}
+
+/* ============ Mobile toggle / overlay ============ */
+.hydro-mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 16px;
+    left: 16px;
+    z-index: 60;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--card, #fff);
+    border: 1px solid var(--border);
+    align-items: center;
+    justify-content: center;
+    color: var(--navy-900);
+    box-shadow: var(--shadow-card);
+}
+
+.hydro-sidebar-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13, 26, 61, .45);
+    z-index: 39;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+}
+
+.hydro-sidebar-overlay.hydro-show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ============ Toast ============ */
+.hydro-toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--navy-900);
+    color: #fff;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s, transform .25s;
+    z-index: 100;
+}
+
+.hydro-toast.hydro-show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.hydro-toast.hydro-toast-error {
+    background: var(--red);
+}
+
+/* ============ Filtro de período ============ */
+.hydro-period-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    padding: 14px 20px;
+    margin-bottom: 20px;
+}
+
+.hydro-period-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.hydro-period-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.hydro-period-preset {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--navy-900);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+}
+
+.hydro-period-preset:hover {
+    background: var(--surface-hover, #f6f7fb);
+}
+
+.hydro-period-preset.hydro-active {
+    background: var(--navy-active);
+    border-color: var(--navy-active);
+    color: #fff;
+}
+
+.hydro-period-range {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+}
+
+.hydro-period-range label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.hydro-period-range input[type="date"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    color: var(--ink);
+    background: var(--card);
+}
+
+.hydro-period-range input[type="date"]:focus {
+    outline: none;
+    border-color: var(--navy-active);
+}
+
+/* .hydro-btn define display, que venceria o [hidden] padrão do navegador. */
+.hydro-period-range [hidden] {
+    display: none;
+}
+
+/* ============ Ícone de informação (tooltip ao passar o mouse) ============ */
+.hydro-info {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 17px;
+    height: 17px;
+    margin-left: 4px;
+    border: 1.5px solid var(--muted-soft);
+    border-radius: 50%;
+    color: var(--muted-soft);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 11px;
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1;
+    vertical-align: middle;
+    cursor: help;
+    user-select: none;
+}
+
+.hydro-info:hover,
+.hydro-info:focus {
+    border-color: var(--navy-active);
+    color: var(--navy-active);
+    outline: none;
+}
+
+.hydro-info::after {
+    content: attr(data-tip);
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: 260px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: var(--navy-900);
+    color: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    font-style: normal;
+    line-height: 1.45;
+    text-align: left;
+    white-space: normal;
+    box-shadow: var(--shadow-pop);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .15s;
+    z-index: 50;
+}
+
+.hydro-info:hover::after,
+.hydro-info:focus::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* No KPI o ícone fica no canto direito do card: abre o balão para a esquerda
+   para não sair da tela. */
+.hydro-kpi-header .hydro-info::after {
+    left: auto;
+    right: -6px;
+    transform: none;
+}
+
+/* ============ Responsive ============ */
+@media (max-width: 1180px) {
+    .hydro-main {
+        padding: 26px 24px 50px;
+    }
+
+    .hydro-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hydro-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 980px) {
+    .hydro-mobile-toggle {
+        display: flex;
+    }
+
+    .hydro-sidebar-overlay {
+        display: block;
+    }
+
+    .hydro-sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: calc(100vh / var(--hydra-zoom, 1));
+        height: calc(100dvh / var(--hydra-zoom, 1));
+        transform: translateX(-100%);
+        transition: transform .25s ease;
+    }
+
+    .hydro-sidebar.hydro-open {
+        transform: translateX(0);
+    }
+
+    /* Fechada, a barra fica fora da tela e também fora do Tab/leitor de tela. */
+    .hydro-sidebar:not(.hydro-open) {
+        visibility: hidden;
+        transition: transform .25s ease, visibility 0s linear .25s;
+    }
+
+    /* Aberta, o botão do menu passa para o lado da barra em vez de cobrir a logo. */
+    .hydro-mobile-toggle[aria-expanded="true"] {
+        left: 262px;
+    }
+
+    .hydro-main {
+        padding: 74px 20px 50px;
+    }
+
+    .hydro-search {
+        width: 180px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hydro-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hydro-period-range {
+        margin-left: 0;
+    }
+
+    .hydro-info::after {
+        max-width: 220px;
+    }
+
+    .hydro-search {
+        display: none;
+    }
+
+    .hydro-topbar h1 {
+        font-size: 22px;
+    }
+}
+
+/* Ícone do item "Promoções" do menu Admin */
+.hydro-ic-tag {
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/%3E%3Ccircle cx='7' cy='7' r='1.5'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/%3E%3Ccircle cx='7' cy='7' r='1.5'/%3E%3C/svg%3E");
+}
+
+/* Indicadores agregados do Relatório. */
+.hydro-dash #hydroKpiGrid,
+.hydro-dash .hydro-charts-grid,
+.hydro-dash .hydro-alerts-card {
+    display: none !important;
+}
+
+.report-section,
+.report-today {
+    margin: 0 0 20px;
+    padding: 22px;
+    color: var(--ink);
+}
+
+.report-section h2,
+.report-today h2 {
+    margin: 0 0 8px;
+    color: var(--navy-900);
+    font-size: 17px;
+}
+
+.report-section > p:not(.report-state),
+.report-today > p {
+    color: var(--muted);
+}
+
+.report-two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.report-two-columns > .report-section {
+    margin: 0;
+}
+
+.report-today {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 2fr;
+    align-items: center;
+    column-gap: 24px;
+    background: var(--blue-bg);
+}
+
+.report-today h2,
+.report-today > p {
+    grid-column: 1;
+    margin: 0 0 6px;
+}
+
+.report-today > div {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 20px;
+}
+
+.report-today > div strong {
+    font-size: clamp(24px, 4vw, 36px);
+    color: var(--navy-900);
+}
+
+.report-today > div span,
+.report-today > div p {
+    color: var(--muted);
+}
+
+.report-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.report-kpis > .report-state,
+.report-kpis #reportKpiContent,
+.report-kpis #reportWarnings {
+    grid-column: 1 / -1;
+}
+
+#reportKpiContent,
+#reportPaymentsContent,
+#reportStockTotals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 12px;
+}
+
+.report-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--card);
+}
+
+.report-metric span,
+.report-metric small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.report-metric strong {
+    color: var(--ink);
+    font-size: 19px;
+}
+
+.report-warning {
+    margin: 0;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    color: var(--amber);
+    background: var(--amber-bg);
+}
+
+.report-chart {
+    min-height: 225px;
+    overflow-x: auto;
+}
+
+.report-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 225px;
+    min-width: max-content;
+    padding: 10px 2px 0;
+}
+
+.report-chart-legend {
+    display: flex;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.report-chart-legend span::before {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    margin-right: 5px;
+    border-radius: 2px;
+    background: var(--blue);
+    content: "";
+}
+
+.report-chart-legend span + span::before {
+    background: var(--muted-soft);
+}
+
+.report-bar-column {
+    display: flex;
+    flex: 1 0 42px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    height: 100%;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.report-bar-column span {
+    max-width: 78px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.report-bar-pair {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    width: 100%;
+    height: 100%;
+}
+
+.report-bar-pair i {
+    display: block;
+    width: 30%;
+    min-height: 3px;
+    border-radius: 5px 5px 0 0;
+    background: var(--blue);
+}
+
+.report-bar-pair i + i {
+    background: var(--muted-soft);
+}
+
+.report-section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.report-section-heading > div {
+    flex: 1 1 280px;
+}
+
+.report-section-heading h2 {
+    margin-bottom: 4px;
+}
+
+.report-section-heading p {
+    color: var(--muted);
+}
+
+.report-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.report-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.report-table {
+    width: 100%;
+    border-collapse: collapse;
+    color: var(--ink);
+}
+
+.report-table th,
+.report-table td {
+    padding: 11px 12px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+}
+
+.report-table th {
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+}
+
+.report-empty {
+    padding: 14px 0;
+    color: var(--muted);
+}
+
+.report-state {
+    margin: 10px 0;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.report-state:empty,
+.report-state[hidden] {
+    display: none;
+}
+
+.report-state.is-error {
+    color: var(--red);
+}
+
+.report-state.is-loading {
+    color: var(--muted);
+}
+
+.report-retry {
+    margin-left: 8px;
+}
+
+.report-heatmap {
+    overflow-x: auto;
+    padding-bottom: 6px;
+}
+
+.report-heatmap-grid {
+    display: grid;
+    grid-template-columns: 35px repeat(24, minmax(12px, 1fr));
+    align-items: center;
+    gap: 3px;
+    min-width: 500px;
+}
+
+.report-heatmap-grid small {
+    color: var(--muted);
+    font-size: 8px;
+    text-align: center;
+}
+
+.report-heatmap-grid strong {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.report-heatmap-grid i {
+    aspect-ratio: 1;
+    border-radius: 3px;
+    background: var(--blue);
+    opacity: var(--report-intensity, 0%);
+}
+
+@media (max-width: 760px) {
+    .report-two-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .report-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .report-section,
+    .report-today {
+        padding: 16px;
+    }
+
+    .report-today {
+        display: block;
+    }
+
+    .report-today > div {
+        margin-top: 12px;
+    }
+
+    .report-kpis {
+        grid-template-columns: 1fr;
+    }
+}

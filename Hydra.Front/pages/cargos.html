@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydra · Cargos</title>
+    <link rel="icon" type="image/png" href="../img/logo-hydra.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/controle-estoque.css?v=2026112860">
+    <link rel="stylesheet" href="../css/gerenciar-usuarios.css">
+    <link rel="stylesheet" href="../css/cargos.css?v=2026112810">
+    <link rel="stylesheet" href="../css/menu-submenu.css?v=2026112606">
+    <link rel="stylesheet" href="../css/public-demo.css?v=2026112810">
+    <link rel="stylesheet" href="../css/font-size.css">
+    <link rel="stylesheet" href="../css/avatar.css">
+</head>
+
+<body>
+
+    <!-- Tudo isolado dentro de .hydro-stock para não colidir com o CSS/JS do restante do sistema -->
+    <div class="hydro-stock">
+
+        <button class="hydro-mobile-toggle" id="hydroMobileToggle" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
+        <div class="hydro-sidebar-overlay" id="hydroSidebarOverlay"></div>
+
+        <div class="hydro-app">
+
+            <!-- Sidebar -->
+            <aside class="hydro-sidebar" id="hydroSidebar">
+                <a class="hydro-brand" href="controle-estoque.html" aria-label="Ir para o início">
+                    <img src="../img/logo-hydra.png" alt="Hydra PDV">
+                </a>
+
+                <nav class="hydro-menu">
+                    <p class="hydro-menu-label">Menu</p>
+                    <ul>
+                        <li><a href="controle-estoque.html" data-view="estoque"><i class="hydro-ic hydro-ic-inventory"></i><span>Estoque</span></a></li>
+                        <li><a href="caixa.html" data-view="caixa"><i class="hydro-ic hydro-ic-drawer"></i><span>Vendas</span></a>
+                        </li>
+                        <li><a href="relatorio.html" data-view="relatorio"><i
+                                    class="hydro-ic hydro-ic-home"></i><span>Relatório</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="hydro-menu hydro-menu-admin">
+                    <p class="hydro-menu-label" id="hydroMenuAdminLabel"><span class="hydro-menu-restricted">Admin</span></p>
+                    <ul>
+                        <li id="hydroLiEquipe"><a href="gerenciar-usuarios.html"><i
+                                    class="hydro-ic hydro-ic-users"></i><span>Equipe</span></a></li>
+                        <li id="hydroLiConfig">
+                            <div class="hydro-submenu">
+                                <button type="button" class="hydro-submenu-toggle" aria-expanded="false" aria-controls="hydroSubmenuConfig" data-demo-allow><i class="hydro-ic hydro-ic-gear"></i><span>Configurações</span><i class="hydro-submenu-seta" aria-hidden="true"></i></button>
+                                <ul class="hydro-submenu-itens" id="hydroSubmenuConfig" hidden>
+                                    <li><a href="configuracoes-loja.html">Dados da loja</a></li>
+                                    <li><a href="filiais.html">Filiais</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li id="hydroLiCargos"><a href="#" class="hydro-active" data-view="cargos"><i
+                                    class="hydro-ic hydro-ic-shield"></i><span>Cargos</span></a></li>
+                        <li id="hydroLiPromocoes"><a href="promocoes.html"><i
+                                    class="hydro-ic hydro-ic-tag"></i><span>Promoções</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="hydro-menu hydro-menu-bottom">
+                    <p class="hydro-menu-label">Geral</p>
+                    <ul>
+                        <li><a href="#" data-view="sair"><i class="hydro-ic hydro-ic-exit"></i><span>Sair</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <main class="hydro-main">
+                <header class="hydro-topbar">
+                    <div class="hydro-topbar-title">
+                        <h1>Cargos</h1>
+                        <span class="hydro-restricted-badge"><i class="hydro-ic hydro-ic-lock"></i> Apenas Administrador</span>
+                    </div>
+                    <!-- Navegação entre telas é do menu lateral; o atalho de
+                         ícone para Equipe que ficava aqui foi removido. -->
+                    <div class="hydro-topbar-actions">
+                        <button class="hydro-icon-btn" aria-label="Notificações">
+                            <i class="hydro-ic hydro-ic-bell"></i>
+                            <span class="hydro-notif-dot"></span>
+                        </button>
+                        <div class="hydro-user">
+                            <span class="hydro-avatar" id="hydroUserAvatar" role="img" aria-label="Usuário"></span>
+                            <span class="hydro-user-name" id="hydroUserName"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <p class="hydro-cargo-intro">
+                    Cada usuário pertence a um cargo, e o cargo define o que ele pode ver e fazer no sistema.
+                </p>
+
+                <section class="hydro-cargo-layout">
+                    <!-- Coluna esquerda: lista de cargos -->
+                    <aside class="hydro-cargo-list-panel">
+                        <div class="hydro-cargo-list-header">
+                            <span>Cargos — <strong id="hydroCargoCount">0</strong></span>
+                            <button class="hydro-btn hydro-btn-primary hydro-btn-sm" id="hydroBtnNovoCargo">
+                                <i class="hydro-ic hydro-ic-plus"></i> Criar Cargo
+                            </button>
+                        </div>
+                        <ul class="hydro-cargo-list" id="hydroCargoList"></ul>
+                    </aside>
+
+                    <!-- Coluna direita: editor do cargo selecionado -->
+                    <section class="hydro-cargo-editor" id="hydroCargoEditor">
+                        <div class="hydro-cargo-empty" id="hydroCargoEmpty">
+                            <i class="hydro-ic hydro-ic-shield"></i>
+                            <p>Selecione um cargo à esquerda ou crie um novo para começar.</p>
+                        </div>
+
+                        <form id="hydroCargoForm" class="hydro-cargo-form" hidden novalidate>
+                            <!-- Cabeçalho do editor: identidade do cargo e o botão Salvar,
+                                 que fica sempre em tela (desabilitado enquanto nada muda). -->
+                            <header class="hydro-cargo-editor-head">
+                                <span class="hydro-cargo-dot-lg" id="hydroCargoPreviewDot"></span>
+                                <div class="hydro-cargo-head-title">
+                                    <strong id="hydroCargoHeadName">Novo cargo</strong>
+                                    <span class="hydro-badge hydro-badge-neutral hydro-cargo-system-tag" id="hydroCargoSystemTag" hidden>Cargo de sistema</span>
+                                </div>
+                                <button type="button" class="hydro-btn hydro-btn-primary hydro-btn-sm" id="hydroCargoSaveBtn" disabled>
+                                    Salvar alterações
+                                </button>
+                            </header>
+
+                            <!-- Um painel só, sem abas: com 5 permissões, a
+                                 identidade do cargo e o que ele pode fazer
+                                 cabem na mesma tela. -->
+                            <div class="hydro-cargo-body">
+                                <div class="hydro-form-group">
+                                    <label for="hydroCargoNome">Nome do cargo</label>
+                                    <input type="text" id="hydroCargoNome" maxlength="60" placeholder="Ex.: Supervisor de Loja">
+                                </div>
+
+                                <div class="hydro-form-group">
+                                    <label for="hydroCargoDescricao">Descrição (opcional)</label>
+                                    <textarea id="hydroCargoDescricao" rows="2" maxlength="255" placeholder="Para que serve esse cargo?"></textarea>
+                                </div>
+
+                                <div class="hydro-form-group">
+                                    <label for="hydroCargoCorInput">Cor do cargo</label>
+                                    <div class="hydro-cargo-color-row">
+                                        <label class="hydro-cargo-custom-color" id="hydroCargoCorAmostra" title="Escolher a cor do cargo">
+                                            <input type="color" id="hydroCargoCorInput" value="#5865F2">
+                                        </label>
+                                        <span class="hydro-cargo-color-hex" id="hydroCargoCorHex">#5865F2</span>
+                                        <span class="hydro-cargo-color-dica">Clique na cor para trocar</span>
+                                    </div>
+                                </div>
+
+                                <div class="hydro-form-group">
+                                    <label>Permissões</label>
+                                    <p class="hydro-cargo-panel-hint">Marque o que esse cargo pode fazer. Os usuários herdam exatamente o que estiver marcado aqui.</p>
+                                    <div class="hydro-cargo-perm-list" id="hydroCargoPermList"></div>
+                                </div>
+                            </div>
+
+                            <!-- Zona de exclusão: fica sempre ao final do editor, fora das
+                                 abas, destacada em vermelho. Oculta para cargos de sistema
+                                 e para um cargo que ainda não foi criado. -->
+                            <div class="hydro-cargo-danger-zone" id="hydroCargoDangerZone" hidden>
+                                <div>
+                                    <strong>Excluir cargo</strong>
+                                    <span>Os usuários deste cargo precisam ser movidos para outro cargo antes da exclusão.</span>
+                                </div>
+                                <button type="button" class="hydro-btn hydro-btn-danger hydro-btn-sm" id="hydroCargoDeleteBtn">
+                                    <i class="hydro-ic hydro-ic-trash"></i> Excluir cargo
+                                </button>
+                            </div>
+                        </form>
+                    </section>
+                </section>
+            </main>
+        </div>
+
+        <!-- Barra de alterações não salvas (estilo Discord) -->
+        <div class="hydro-cargo-savebar" id="hydroCargoSavebar">
+            <span>Você tem alterações não salvas!</span>
+            <div class="hydro-cargo-savebar-actions">
+                <button class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroCargoDiscardBtn">Descartar</button>
+            </div>
+        </div>
+
+        <!-- Modal (confirmação de exclusão) -->
+        <div class="hydro-modal-overlay" id="hydroModalOverlay">
+            <div class="hydro-modal" role="dialog" aria-modal="true">
+                <div class="hydro-modal-header">
+                    <h2 id="hydroModalTitle">Título</h2>
+                </div>
+                <div class="hydro-modal-body" id="hydroModalBody"></div>
+                <div class="hydro-modal-footer" id="hydroModalFooter"></div>
+            </div>
+        </div>
+
+        <div class="hydro-toast" id="hydroToast"></div>
+
+    </div>
+
+    <div class="accessibility-widget">
+        <button id="font-plus" data-font-action="increase">A+</button>
+        <button id="font-minus" data-font-action="decrease">A−</button>
+    </div>
+
+    <script src="../js/api.js?v=2026112820"></script>
+    <script src="../js/menu-submenu.js?v=2026112605"></script>
+
+    <script src="../js/notificacoes.js?v=2026112840"></script>
+    <script src="../js/trocar-filial.js?v=20261126"></script>
+    <script src="../js/privacidade-menu.js"></script>
+    <script src="../js/public-demo.js?v=2026112820"></script>
+    <script src="../js/font-size.js"></script>
+    <script src="../js/cargos.js?v=2026112810"></script>
+</body>
+
+</html>

@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydra · Produtos</title>
+    <link rel="icon" type="image/png" href="../img/logo-hydra.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/produtos.css?v=20261126">
+    <link rel="stylesheet" href="../css/menu-submenu.css?v=2026112606">
+    <link rel="stylesheet" href="../css/public-demo.css?v=2026112810">
+    <link rel="stylesheet" href="../css/font-size.css">
+    <link rel="stylesheet" href="../css/barcode-scanner.css?v=2026112870">
+    <link rel="stylesheet" href="../css/avatar.css">
+</head>
+
+<body>
+
+    <!-- Tudo isolado dentro de .hydro-products para não colidir com o CSS/JS do restante do sistema -->
+    <div class="hydro-products">
+
+        <button class="hydro-mobile-toggle" id="hydroMobileToggle" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
+        <div class="hydro-sidebar-overlay" id="hydroSidebarOverlay"></div>
+
+        <div class="hydro-app">
+
+            <!-- Sidebar -->
+            <aside class="hydro-sidebar" id="hydroSidebar">
+                    <a class="hydro-brand" href="controle-estoque.html" aria-label="Ir para o início">
+                    <img src="../img/logo-hydra.png" alt="Hydra PDV">
+                </a>
+
+                <nav class="hydro-menu">
+                    <p class="hydro-menu-label">Menu</p>
+                    <ul>
+                        <li><a href="controle-estoque.html" class="hydro-active" data-view="estoque"><i class="hydro-ic hydro-ic-inventory"></i><span>Estoque</span></a></li>
+                        <li><a href="caixa.html" data-view="caixa"><i class="hydro-ic hydro-ic-drawer"></i><span>Vendas</span></a>
+                        </li>
+                        <li><a href="relatorio.html" data-view="relatorio"><i
+                                    class="hydro-ic hydro-ic-home"></i><span>Relatório</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="hydro-menu hydro-menu-admin">
+                    <p class="hydro-menu-label" id="hydroMenuAdminLabel"><span class="hydro-menu-restricted">Admin</span></p>
+                    <ul>
+                        <li id="hydroLiEquipe"><a href="gerenciar-usuarios.html"><i
+                                    class="hydro-ic hydro-ic-users"></i><span>Equipe</span></a></li>
+                        <li id="hydroLiConfig">
+                            <div class="hydro-submenu">
+                                <button type="button" class="hydro-submenu-toggle" aria-expanded="false" aria-controls="hydroSubmenuConfig" data-demo-allow><i class="hydro-ic hydro-ic-gear"></i><span>Configurações</span><i class="hydro-submenu-seta" aria-hidden="true"></i></button>
+                                <ul class="hydro-submenu-itens" id="hydroSubmenuConfig" hidden>
+                                    <li><a href="configuracoes-loja.html">Dados da loja</a></li>
+                                    <li><a href="filiais.html">Filiais</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li id="hydroLiCargos"><a href="cargos.html"><i
+                                    class="hydro-ic hydro-ic-shield"></i><span>Cargos</span></a></li>
+                        <li id="hydroLiPromocoes"><a href="promocoes.html"><i
+                                    class="hydro-ic hydro-ic-tag"></i><span>Promoções</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="hydro-menu hydro-menu-bottom">
+                    <p class="hydro-menu-label">Geral</p>
+                    <ul>
+                        <li><a href="login.html" data-view="sair"><i class="hydro-ic hydro-ic-exit"></i><span>Sair</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <main class="hydro-main">
+                <header class="hydro-topbar">
+                    <div class="hydro-breadcrumb">
+                        <a class="hydro-breadcrumb-muted" href="controle-estoque.html">Estoque</a>
+                        <span class="hydro-breadcrumb-sep">&gt;</span>
+                        <span class="hydro-breadcrumb-current">Novo Produto</span>
+                    </div>
+                    <div class="hydro-topbar-actions">
+                        <button class="hydro-icon-btn" aria-label="Notificações">
+                            <i class="hydro-ic hydro-ic-bell"></i>
+                            <span class="hydro-notif-dot"></span>
+                        </button>
+                        <div class="hydro-user">
+                            <span class="hydro-avatar" id="hydroUserAvatar" role="img" aria-label="Usuário"></span>
+                            <span class="hydro-user-name" id="hydroUserName"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <form class="hydro-product-layout" id="hydroProductForm" novalidate>
+
+                    <!-- Card do formulário -->
+                    <section class="hydro-card hydro-form-card">
+                        <div class="hydro-card-heading">
+                            <h2>Novo Produto</h2>
+                            <p>Preencha as informações do produto para cadastrá-lo no sistema.</p>
+                            <!-- O asterisco é só visual (aria-hidden): leitores de tela já
+                                 anunciam "obrigatório" pelo atributo required de cada campo. -->
+                            <p class="hydro-required-legend">
+                                Campos marcados com <span class="hydro-required" aria-hidden="true">*</span> são obrigatórios.
+                            </p>
+                        </div>
+
+                        <div class="hydro-form-group">
+                            <label for="hydroProdName">Nome do produto <span class="hydro-required" aria-hidden="true">*</span></label>
+                            <input type="text" id="hydroProdName" name="nome" placeholder="Ex.: Arroz Tipo 1 5kg" required>
+                            <span class="hydro-field-error" data-error-for="hydroProdName"></span>
+                        </div>
+
+                        <div class="hydro-form-row">
+                            <div class="hydro-form-group">
+                                <label for="hydroProdCategory">Categoria <span class="hydro-required" aria-hidden="true">*</span></label>
+                                <div class="hydro-category-row">
+                                    <select id="hydroProdCategory" name="categoria" required>
+                                        <option value="">Selecione a categoria</option>
+                                    </select>
+                                    <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroCategoryNewBtn"
+                                        aria-expanded="false" aria-controls="hydroCategoryNewPanel" data-demo-allow>
+                                        + Nova categoria
+                                    </button>
+                                </div>
+                                <div class="hydro-category-new" id="hydroCategoryNewPanel" hidden>
+                                    <label for="hydroCategoryNewInput" class="hydro-sr-only">Nome da nova categoria</label>
+                                    <input type="text" id="hydroCategoryNewInput" maxlength="60" autocomplete="off"
+                                        placeholder="Nome da nova categoria">
+                                    <button type="button" class="hydro-btn hydro-btn-primary hydro-btn-sm" id="hydroCategoryNewAdd" data-demo-allow>Adicionar</button>
+                                    <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroCategoryNewCancel" data-demo-allow>Cancelar</button>
+                                </div>
+                                <span class="hydro-field-hint">Escolha uma categoria da lista ou crie uma nova</span>
+                                <span class="hydro-field-error" data-error-for="hydroProdCategory"></span>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroProdSku">SKU</label>
+                                <input type="text" id="hydroProdSku" readonly placeholder="Escolha a categoria"
+                                    aria-describedby="hydroProdSkuHint">
+                                <span class="hydro-field-hint" id="hydroProdSkuHint">Gerado automaticamente pela categoria (ex.: PA.3001)</span>
+                            </div>
+                        </div>
+
+                        <!-- Só aparece com categoria de hortifrúti (produtos.js, atualizarCampoHortifruti). -->
+                        <div class="hydro-form-row" id="hydroProdCodeRow" hidden>
+                            <div class="hydro-form-group">
+                                <label for="hydroProdCode">Código próprio de hortifrúti <span class="hydro-optional">(opcional)</span></label>
+                                <input type="number" id="hydroProdCode" name="codigo" min="500" max="599" step="1"
+                                    inputmode="numeric" placeholder="500 a 599">
+                                <span class="hydro-field-hint">Faixa reservada para códigos criados pelo mercado.</span>
+                                <span class="hydro-field-error" data-error-for="hydroProdCode"></span>
+                            </div>
+                        </div>
+
+                        <div class="hydro-form-group">
+                            <label for="hydroProdBarcode">Código de barras <span class="hydro-optional">(opcional)</span></label>
+                            <div class="hydro-barcode-input-row">
+                                <input type="text" id="hydroProdBarcode" name="codigo_barras" inputmode="numeric"
+                                    autocomplete="off" minlength="8" maxlength="14" pattern="[0-9]{8,14}"
+                                    placeholder="8 a 14 dígitos">
+                                <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroScanProductBarcode">
+                                    <i class="hydro-ic hydro-ic-camera" aria-hidden="true"></i> Ler com câmera
+                                </button>
+                            </div>
+                            <span class="hydro-field-hint">Se informado, use de 8 a 14 números.</span>
+                            <span class="hydro-field-error" data-error-for="hydroProdBarcode"></span>
+                        </div>
+
+                        <div class="hydro-form-row">
+                            <div class="hydro-form-group">
+                                <label for="hydroProdCostPrice">Preço de custo <span class="hydro-optional">(opcional)</span></label>
+                                <div class="hydro-input-prefix">
+                                    <span>R$</span>
+                                    <input type="number" id="hydroProdCostPrice" name="precoCusto" placeholder="0,00" min="0" step="0.01">
+                                </div>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroProdSalePrice">Preço de venda <span class="hydro-required" aria-hidden="true">*</span></label>
+                                <div class="hydro-input-prefix">
+                                    <span>R$</span>
+                                    <input type="number" id="hydroProdSalePrice" name="precoVenda" placeholder="0,00" min="0" step="0.01" required>
+                                </div>
+                                <span class="hydro-field-error" data-error-for="hydroProdSalePrice"></span>
+                            </div>
+                        </div>
+
+                        <div class="hydro-form-row">
+                            <div class="hydro-form-group">
+                                <label for="hydroProdQty">Quantidade em estoque <span class="hydro-required" aria-hidden="true">*</span></label>
+                                <input type="number" id="hydroProdQty" name="quantidade" placeholder="0" min="0" step="1" required>
+                                <span class="hydro-field-error" data-error-for="hydroProdQty"></span>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroProdMinStock">Estoque mínimo <span class="hydro-required" aria-hidden="true">*</span></label>
+                                <input type="number" id="hydroProdMinStock" name="estoqueMinimo" placeholder="0" min="0" step="1" required>
+                                <span class="hydro-field-hint">Abaixo disso o produto entra nos alertas de reposição. Use 0 para não alertar.</span>
+                                <span class="hydro-field-error" data-error-for="hydroProdMinStock"></span>
+                            </div>
+                        </div>
+
+                        <div class="hydro-form-row">
+                            <!-- O campo condicional "unidade dentro da caixa" fica
+                                 empilhado logo abaixo de "Unidade", que é o que o
+                                 abre: solto no fim do formulário ele parecia um
+                                 campo independente. -->
+                            <div class="hydro-form-col">
+                                <div class="hydro-form-group">
+                                    <label for="hydroProdUnit">Unidade</label>
+                                    <select id="hydroProdUnit" name="unidade">
+                                        <option value="un" selected>Unidade (un)</option>
+                                        <option value="kg">Quilograma (kg)</option>
+                                        <option value="g">Grama (g)</option>
+                                        <option value="l">Litro (l)</option>
+                                        <option value="ml">Mililitro (ml)</option>
+                                        <option value="cx">Caixa (cx)</option>
+                                    </select>
+                                </div>
+                                <div class="hydro-form-group" id="hydroProdBoxUnitGroup" hidden>
+                                    <label for="hydroProdBoxUnit">Qual a unidade dentro da caixa?</label>
+                                    <select id="hydroProdBoxUnit" name="unidadeCaixa">
+                                        <option value="un" selected>Unidade (un)</option>
+                                        <option value="kg">Quilograma (kg)</option>
+                                        <option value="g">Grama (g)</option>
+                                        <option value="l">Litro (l)</option>
+                                        <option value="ml">Mililitro (ml)</option>
+                                    </select>
+                                    <span class="hydro-field-hint">"Caixa" não é gravada como unidade do produto — ele será cadastrado na unidade escolhida aqui.</span>
+                                </div>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroProdExpiry">Data de validade <span class="hydro-optional">(opcional)</span></label>
+                                <input type="date" id="hydroProdExpiry" name="validade">
+                                <span class="hydro-field-hint">Deixe em branco se o produto não vencer</span>
+                                <span class="hydro-field-error" data-error-for="hydroProdExpiry"></span>
+                            </div>
+                        </div>
+
+                        <div class="hydro-form-row">
+                            <div class="hydro-form-group">
+                                <label for="hydroProdLote">Lote <span class="hydro-optional">(opcional)</span></label>
+                                <input type="text" id="hydroProdLote" name="lote" maxlength="50" placeholder="Ex.: L2026-0042">
+                                <span class="hydro-field-hint">Identificação da remessa do fornecedor</span>
+                            </div>
+                        </div>
+                    </section>
+
+
+                    <!-- Barra de ações -->
+                    <div class="hydro-form-actions">
+                        <label style="display:inline-flex;align-items:center;gap:6px;margin-right:auto;font-size:14px;">
+                            <input type="checkbox" id="hydroProdCadastrarOutro"> Cadastrar outro produto em seguida
+                        </label>
+                        <a href="controle-estoque.html" class="hydro-btn hydro-btn-outline">Cancelar</a>
+                        <button type="submit" class="hydro-btn hydro-btn-primary" id="hydroSaveBtn">
+                            <i class="hydro-ic hydro-ic-save"></i> Salvar
+                        </button>
+                    </div>
+                </form>
+            </main>
+        </div>
+
+        <div class="hydro-toast" id="hydroToast"></div>
+
+        <div class="hydro-camera-modal" id="hydroProductCameraModal" hidden>
+            <button type="button" class="hydro-camera-backdrop" data-product-camera-close aria-label="Fechar câmera"></button>
+            <section class="hydro-camera-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroProductCameraTitle">
+                <header class="hydro-camera-header">
+                    <div>
+                        <h2 id="hydroProductCameraTitle">Ler código de barras</h2>
+                        <p>Aponte a câmera para o código do produto.</p>
+                    </div>
+                    <button type="button" class="hydro-icon-btn" data-product-camera-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </header>
+                <video class="hydro-camera-video" id="hydroProductCameraVideo" autoplay muted playsinline></video>
+                <p class="hydro-camera-status" id="hydroProductCameraStatus" role="status">Solicitando acesso à câmera…</p>
+            </section>
+        </div>
+
+    </div>
+
+    <div class="accessibility-widget">
+        <button id="font-plus" data-font-action="increase">A+</button>
+        <button id="font-minus" data-font-action="decrease">A−</button>
+    </div>
+
+    <script src="../js/hydro-store.js"></script>
+    <script src="../js/api.js?v=2026112820"></script>
+    <script src="../js/menu-submenu.js?v=2026112605"></script>
+    <script src="../js/notificacoes.js?v=2026112840"></script>
+    <script src="../js/trocar-filial.js?v=20261126"></script>
+    <script src="../js/privacidade-menu.js"></script>
+    <script src="../js/public-demo.js?v=2026112820"></script>
+    <script src="../js/font-size.js"></script>
+    <script src="../js/barcode-scanner.js"></script>
+    <script src="../js/produtos.js?v=2026112850"></script>
+</body>
+
+</html>

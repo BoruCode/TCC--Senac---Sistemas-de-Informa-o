@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydra · Vendas</title>
+    <link rel="icon" type="image/png" href="../img/logo-hydra.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/caixa.css">
+    <link rel="stylesheet" href="../css/menu-submenu.css?v=2026112606">
+    <link rel="stylesheet" href="../css/public-demo.css?v=2026112810">
+    <link rel="stylesheet" href="../css/font-size.css">
+    <link rel="stylesheet" href="../css/barcode-scanner.css?v=2026112870">
+    <link rel="stylesheet" href="../css/sugestoes-busca.css?v=2026112870">
+    <link rel="stylesheet" href="../css/avatar.css">
+</head>
+
+<body>
+
+    <!-- Tudo isolado dentro de .hydro-caixa para não colidir com o CSS/JS do restante do sistema -->
+    <div class="hydro-caixa">
+
+        <button class="hydro-mobile-toggle" id="hydroMobileToggle" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
+        <div class="hydro-sidebar-overlay" id="hydroSidebarOverlay"></div>
+
+        <div class="hydro-app">
+
+            <!-- Sidebar -->
+            <aside class="hydro-sidebar" id="hydroSidebar">
+                 <a class="hydro-brand" href="controle-estoque.html" aria-label="Ir para o início">
+                    <img src="../img/logo-hydra.png" alt="Hydra PDV">
+                </a>
+
+                <nav class="hydro-menu">
+                    <p class="hydro-menu-label">Menu</p>
+                    <ul>
+                        <li><a href="controle-estoque.html" data-view="estoque"><i class="hydro-ic hydro-ic-inventory"></i><span>Estoque</span></a></li>
+                        <li><a href="#" class="hydro-active" data-view="caixa"><i
+                                    class="hydro-ic hydro-ic-drawer"></i><span>Vendas</span></a></li>
+                        <li><a href="relatorio.html" data-view="relatorio"><i
+                                    class="hydro-ic hydro-ic-home"></i><span>Relatório</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="hydro-menu hydro-menu-admin">
+                    <p class="hydro-menu-label" id="hydroMenuAdminLabel"><span class="hydro-menu-restricted">Admin</span></p>
+                    <ul>
+                        <li id="hydroLiEquipe"><a href="gerenciar-usuarios.html"><i
+                                    class="hydro-ic hydro-ic-users"></i><span>Equipe</span></a></li>
+                        <li id="hydroLiConfig">
+                            <div class="hydro-submenu">
+                                <button type="button" class="hydro-submenu-toggle" aria-expanded="false" aria-controls="hydroSubmenuConfig" data-demo-allow><i class="hydro-ic hydro-ic-gear"></i><span>Configurações</span><i class="hydro-submenu-seta" aria-hidden="true"></i></button>
+                                <ul class="hydro-submenu-itens" id="hydroSubmenuConfig" hidden>
+                                    <li><a href="configuracoes-loja.html">Dados da loja</a></li>
+                                    <li><a href="filiais.html">Filiais</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li id="hydroLiCargos"><a href="cargos.html"><i
+                                    class="hydro-ic hydro-ic-shield"></i><span>Cargos</span></a></li>
+                        <li id="hydroLiPromocoes"><a href="promocoes.html"><i
+                                    class="hydro-ic hydro-ic-tag"></i><span>Promoções</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="hydro-menu hydro-menu-bottom">
+                    <p class="hydro-menu-label">Geral</p>
+                    <ul>
+                        <li><a href="login.html" data-view="sair"><i class="hydro-ic hydro-ic-exit"></i><span>Sair</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <main class="hydro-main">
+                <header class="hydro-topbar">
+                    <h1>Vendas</h1>
+                    <div class="hydro-topbar-actions">
+                        <button class="hydro-icon-btn" aria-label="Notificações">
+                            <i class="hydro-ic hydro-ic-bell"></i>
+                            <span class="hydro-notif-dot"></span>
+                        </button>
+                        <div class="hydro-user">
+                            <span class="hydro-avatar" id="hydroUserAvatar" role="img" aria-label="Usuário"></span>
+                            <span class="hydro-user-name" id="hydroUserName"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Abas de navegação da tela de Vendas -->
+                <div class="hydro-order-tabs" id="hydroViewTabs">
+                    <button type="button" class="hydro-order-tab hydro-active" data-view="venda">Nova Venda</button>
+                    <button type="button" class="hydro-order-tab" data-view="historico">Histórico de Vendas</button>
+                    <!-- Só abre depois da senha de autorização do gerente ou
+                         administrador (modal hydroAuthModal). -->
+                    <button type="button" class="hydro-order-tab hydro-order-tab-danger" data-view="cancelar">
+                        <i class="hydro-ic hydro-ic-lock" aria-hidden="true"></i>Cancelar Venda
+                    </button>
+                    <button type="button" class="hydro-order-tab hydro-catalog-open-btn" id="hydroOpenWeightedCatalog" data-demo-allow>
+                        <i class="hydro-ic hydro-ic-search" aria-hidden="true"></i>Códigos hortifrúti padrão
+                    </button>
+                </div>
+
+                <!-- Subtela: Nova Venda (PDV) -->
+                <div id="hydroSaleView">
+
+                <!-- Busca de produto (filtra a vitrine de produtos em estoque) -->
+                <div class="hydro-scan-bar">
+                    <i class="hydro-ic hydro-ic-search"></i>
+                    <input type="text" id="hydroProductSearch" autocomplete="off"
+                        placeholder="Digite o código, leia a etiqueta ou busque pelo nome...">
+                    <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroScanSaleBarcode" aria-label="Pesquisar produto com a câmera">
+                        <i class="hydro-ic hydro-ic-camera" aria-hidden="true"></i><span>Ler com câmera</span>
+                    </button>
+                </div>
+
+                <div class="hydro-pos-layout">
+
+                  <div class="hydro-pos-main">
+
+                    <!-- Produtos em estoque: a vitrine da venda -->
+                    <section class="hydro-catalog-panel">
+                        <div class="hydro-catalog-toolbar">
+                            <p class="hydro-order-section-label">Produtos em estoque</p>
+                            <select id="hydroCatalogCategory" aria-label="Filtrar por categoria">
+                                <option value="">Todas as categorias</option>
+                            </select>
+                        </div>
+                        <div class="hydro-catalog-grid" id="hydroCatalogGrid"></div>
+                        <p class="hydro-catalog-empty" id="hydroCatalogEmpty" hidden>Nenhum produto encontrado para esta busca.</p>
+                    </section>
+
+
+                  </div>
+
+                    <!-- Resumo do pedido -->
+                    <aside class="hydro-order-card" id="hydroOrderCard">
+                        <div class="hydro-order-header">
+                            <div>
+                                <!-- O número real entra no primeiro render
+                                     (renderOrderPanel). O texto estático era
+                                     "Pedido #0000", que piscava como se fosse
+                                     um número de verdade. -->
+                                <h2 id="hydroOrderTitle">Nova Venda</h2>
+                                <p id="hydroOrderClient">Operador: —</p>
+                            </div>
+                            <div class="hydro-order-header-actions">
+                                <button class="hydro-icon-btn hydro-icon-btn-sm hydro-icon-btn-danger" id="hydroClearOrderBtn" aria-label="Cancelar pedido" title="Esvaziar o pedido">
+                                    <i class="hydro-ic hydro-ic-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Itens do pedido: ficam junto do pagamento e do total,
+                             como em qualquer PDV. Antes ficavam embaixo da vitrine,
+                             longe do botão de finalizar. -->
+                        <section class="hydro-cart hydro-empty" id="hydroCartWrap" aria-label="Itens do pedido">
+                            <p class="hydro-order-section-label">Itens do pedido <span class="hydro-cart-count" id="hydroCartCount"></span></p>
+                            <ul class="hydro-cart-list" id="hydroOrderItems"></ul>
+                            <div class="hydro-items-empty" id="hydroOrderEmpty">
+                                <i class="hydro-ic hydro-ic-package"></i>
+                                <p class="hydro-items-empty-title">Nenhum item adicionado</p>
+                                <p class="hydro-items-empty-desc">Clique em um produto da vitrine para começar a venda.</p>
+                            </div>
+                        </section>
+
+                        <p class="hydro-order-section-label">Formas de Pagamento</p>
+                        <div class="hydro-payment-methods" id="hydroPaymentMethods">
+                            <button type="button" class="hydro-payment-btn hydro-payment-btn-wide" data-method="dinheiro">
+                                <i class="hydro-ic hydro-ic-cash"></i>
+                                <span>Dinheiro</span>
+                            </button>
+                            <button type="button" class="hydro-payment-btn" data-method="credito">
+                                <i class="hydro-ic hydro-ic-card"></i>
+                                <span>Crédito</span>
+                            </button>
+                            <button type="button" class="hydro-payment-btn" data-method="debito">
+                                <i class="hydro-ic hydro-ic-card"></i>
+                                <span>Débito</span>
+                            </button>
+                            <button type="button" class="hydro-payment-btn" data-method="pix">
+                                <i class="hydro-ic hydro-ic-pix"></i>
+                                <span>Pix com QR Code</span>
+                            </button>
+                            <button type="button" class="hydro-payment-btn" data-method="vale">
+                                <i class="hydro-ic hydro-ic-voucher"></i>
+                                <span>Vale</span>
+                            </button>
+                        </div>
+
+                        <div class="hydro-cash-box" id="hydroPixPayerBox" hidden>
+                            <label for="hydroPixPayerEmail">E-mail do cliente para o pagamento Pix</label>
+                            <input type="email" id="hydroPixPayerEmail" autocomplete="email"
+                                placeholder="cliente@exemplo.com">
+                        </div>
+                        <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroPixReopenButton" hidden>
+                            Ver cobrança Pix pendente
+                        </button>
+
+                        <button type="button" class="hydro-split-toggle" id="hydroSplitToggle" aria-expanded="false" aria-controls="hydroSplitBox">
+                            Dividir em duas formas de pagamento
+                        </button>
+                        <div class="hydro-split-box" id="hydroSplitBox" hidden>
+                            <label for="hydroSplitValue">Valor em <strong id="hydroSplitFirstLabel">escolha a forma acima</strong></label>
+                            <div class="hydro-cash-input-wrap">
+                                <span>R$</span>
+                                <input type="text" inputmode="decimal" id="hydroSplitValue" autocomplete="off" placeholder="0,00">
+                            </div>
+                            <label for="hydroSplitSecond">Restante em</label>
+                            <select id="hydroSplitSecond">
+                                <option value="">Escolha a segunda forma</option>
+                            </select>
+                            <div class="hydro-cash-change-row" id="hydroSplitRestRow">
+                                <span>Valor restante</span>
+                                <span id="hydroSplitRest">R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <div class="hydro-cash-box" id="hydroCashBox" hidden>
+                            <label for="hydroCashReceived">Valor recebido em dinheiro</label>
+                            <div class="hydro-cash-input-wrap">
+                                <span>R$</span>
+                                <input type="text" inputmode="decimal" id="hydroCashReceived" autocomplete="off" placeholder="0,00">
+                            </div>
+                            <div class="hydro-cash-change-row" id="hydroCashChangeRow">
+                                <span>Troco a devolver</span>
+                                <span id="hydroCashChange">R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <!-- Um total só: Subtotal era sempre igual ao Total (não há
+                             desconto no caixa) e o rodapé repetia o mesmo valor. -->
+                        <div class="hydro-order-totals">
+                            <div class="hydro-order-total-row">
+                                <span>Total</span>
+                                <span id="hydroOrderTotal">R$ 0,00</span>
+                            </div>
+                        </div>
+
+                        <button type="button" class="hydro-btn hydro-btn-primary hydro-btn-finish" id="hydroFinishOrderBtn">
+                            <span>Finalizar Venda</span>
+                            <i class="hydro-ic hydro-ic-arrow-right"></i>
+                        </button>
+                    </aside>
+
+                    <!-- Celular: atalho fixo para o pedido, que fica depois do catálogo.
+                         Controlado por barraPedidoCelular() em caixa.js. -->
+                    <div class="hydro-order-mobile-bar" id="hydroOrderMobileBar" hidden>
+                        <div class="hydro-order-mobile-info">
+                            <span id="hydroOrderMobileCount">Pedido vazio</span>
+                            <strong id="hydroOrderMobileTotal">R$ 0,00</strong>
+                        </div>
+                        <button type="button" class="hydro-btn hydro-btn-primary hydro-btn-sm" id="hydroOrderMobileBtn">
+                            Ver pedido
+                        </button>
+                    </div>
+
+                </div>
+
+                </div>
+                <!-- /Subtela: Nova Venda -->
+
+                <!-- Subtela: Histórico de Vendas -->
+                <div id="hydroHistoryView" hidden>
+                    <div class="hydro-scan-bar">
+                        <i class="hydro-ic hydro-ic-search"></i>
+                        <input type="text" id="hydroHistorySearch" autocomplete="off"
+                            placeholder="Buscar por número do pedido ou usuário...">
+                    </div>
+
+                    <!-- Filtro por data: os atalhos cobrem o uso do dia a dia
+                         (o mercadinho quase sempre quer "hoje") e os campos
+                         De/Até ficam para quando é preciso um período exato.
+                         Escolher um atalho preenche os dois campos. -->
+                    <div class="hydro-history-filters">
+                        <div class="hydro-history-presets" id="hydroHistoryPresets">
+                            <button type="button" class="hydro-history-preset" data-preset="hoje">Hoje</button>
+                            <button type="button" class="hydro-history-preset" data-preset="7">7 dias</button>
+                            <button type="button" class="hydro-history-preset" data-preset="30">30 dias</button>
+                            <button type="button" class="hydro-history-preset hydro-active" data-preset="">Tudo</button>
+                        </div>
+                        <div class="hydro-history-range">
+                            <label for="hydroHistoryFrom">De</label>
+                            <input type="date" id="hydroHistoryFrom">
+                            <label for="hydroHistoryTo">Até</label>
+                            <input type="date" id="hydroHistoryTo">
+                        </div>
+                    </div>
+
+                    <section class="hydro-items-panel">
+                        <div class="hydro-items-table-wrap" id="hydroHistoryTableWrap">
+                            <table class="hydro-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Pedido</th>
+                                        <th>Usuário</th>
+                                        <th>Itens</th>
+                                        <th>Pagamento</th>
+                                        <th>Total</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hydroHistoryBody"></tbody>
+                            </table>
+                            <div class="hydro-items-empty">
+                                <i class="hydro-ic hydro-ic-package"></i>
+                                <p class="hydro-items-empty-title">Nenhuma venda encontrada</p>
+                                <p class="hydro-items-empty-desc">As vendas finalizadas aparecem aqui.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- /Subtela: Histórico de Vendas -->
+
+                <!-- Subtela: Cancelar Venda (liberada pela senha de autorização) -->
+                <div id="hydroCancelView" hidden>
+                    <div class="hydro-cancel-auth-bar">
+                        <span class="hydro-cancel-auth-info">
+                            <i class="hydro-ic hydro-ic-lock" aria-hidden="true"></i>
+                            Autorizado por <strong id="hydroCancelAuthName">—</strong>
+                            <span class="hydro-cancel-auth-timer" id="hydroCancelAuthTimer"></span>
+                        </span>
+                        <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroCancelLockBtn">Bloquear</button>
+                    </div>
+
+                    <div class="hydro-scan-bar">
+                        <i class="hydro-ic hydro-ic-search"></i>
+                        <input type="text" id="hydroCancelSearch" autocomplete="off"
+                            placeholder="Buscar por número do pedido ou usuário...">
+                    </div>
+
+                    <section class="hydro-items-panel">
+                        <div class="hydro-items-table-wrap" id="hydroCancelTableWrap">
+                            <table class="hydro-items-table">
+                                <thead>
+                                    <tr>
+                                        <th>Data/Hora</th>
+                                        <th>Pedido</th>
+                                        <th>Usuário</th>
+                                        <th>Itens</th>
+                                        <th>Pagamento</th>
+                                        <th>Total</th>
+                                        <th>Ação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="hydroCancelBody"></tbody>
+                            </table>
+                            <div class="hydro-items-empty">
+                                <i class="hydro-ic hydro-ic-package"></i>
+                                <p class="hydro-items-empty-title">Nenhuma venda para cancelar</p>
+                                <p class="hydro-items-empty-desc">Só aparecem aqui as vendas concluídas desta filial.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                <!-- /Subtela: Cancelar Venda -->
+            </main>
+        </div>
+
+        <div class="hydro-toast" id="hydroToast"></div>
+
+        <div class="hydro-pix-modal" id="hydroPixModal" hidden>
+            <div class="hydro-pix-backdrop"></div>
+            <section class="hydro-pix-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroPixTitle">
+                <header class="hydro-pix-header">
+                    <div>
+                        <p class="hydro-pix-eyebrow">Pagamento Mercado Pago</p>
+                        <h2 id="hydroPixTitle">Pix com QR Code</h2>
+                    </div>
+                    <strong id="hydroPixAmount">R$ 0,00</strong>
+                </header>
+                <img id="hydroPixQrImage" class="hydro-pix-qr" alt="QR Code Pix para pagamento">
+                <p class="hydro-pix-status" id="hydroPixStatus" role="status" aria-live="polite">
+                    Aguardando pagamento do cliente…
+                </p>
+                <label for="hydroPixCopyCode">Código Pix copia e cola</label>
+                <textarea id="hydroPixCopyCode" class="hydro-pix-copy-code" readonly rows="3"></textarea>
+                <div class="hydro-pix-actions">
+                    <button type="button" class="hydro-btn hydro-btn-primary" id="hydroPixCopyButton">Copiar código Pix</button>
+                    <button type="button" class="hydro-btn hydro-btn-outline" id="hydroPixHideButton">Ocultar QR e continuar aguardando</button>
+                </div>
+            </section>
+        </div>
+
+        <div class="hydro-camera-modal" id="hydroSaleCameraModal" hidden>
+            <button type="button" class="hydro-camera-backdrop" data-sale-camera-close aria-label="Fechar câmera"></button>
+            <section class="hydro-camera-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroSaleCameraTitle">
+                <header class="hydro-camera-header">
+                    <div>
+                        <h2 id="hydroSaleCameraTitle">Buscar produto pelo código de barras</h2>
+                        <p>Aponte a câmera para o código do produto.</p>
+                    </div>
+                    <button type="button" class="hydro-icon-btn" data-sale-camera-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </header>
+                <video class="hydro-camera-video" id="hydroSaleCameraVideo" autoplay muted playsinline></video>
+                <p class="hydro-camera-status" id="hydroSaleCameraStatus" role="status">Solicitando acesso à câmera…</p>
+            </section>
+        </div>
+
+        <!-- Catálogo de códigos dos produtos de frutas, vegetais e pesáveis -->
+        <div class="hydro-weighted-catalog" id="hydroWeightedCatalogModal" hidden>
+            <button type="button" class="hydro-weighted-catalog-backdrop" data-weighted-catalog-close data-demo-allow aria-label="Fechar catálogo"></button>
+            <section class="hydro-weighted-catalog-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroWeightedCatalogTitle">
+                <header class="hydro-weighted-catalog-header">
+                    <div>
+                        <p class="hydro-weight-modal-eyebrow">Consulta rápida</p>
+                        <h2 id="hydroWeightedCatalogTitle">Códigos hortifrúti padrão</h2>
+                        <p>Consulte os 120 códigos separados por categoria. Produtos ainda não importados nesta filial não podem ser vendidos.</p>
+                    </div>
+                    <div class="hydro-weighted-catalog-actions">
+                        <button type="button" class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroPrintHortifrutiCatalog" data-demo-allow>Imprimir lista A4</button>
+                        <button type="button" class="hydro-icon-btn hydro-icon-btn-sm" data-weighted-catalog-close data-demo-allow aria-label="Fechar catálogo">
+                            <i class="hydro-ic hydro-ic-close"></i>
+                        </button>
+                    </div>
+                </header>
+                <label class="hydro-weighted-catalog-search">
+                    <i class="hydro-ic hydro-ic-search" aria-hidden="true"></i>
+                    <span class="sr-only">Buscar produto no catálogo</span>
+                    <input type="search" id="hydroWeightedCatalogSearch" autocomplete="off" placeholder="Buscar pelo nome, categoria ou código...">
+                </label>
+                <p class="hydro-weighted-catalog-count" id="hydroWeightedCatalogCount" aria-live="polite"></p>
+                <div class="hydro-weighted-catalog-list" id="hydroWeightedCatalogList"></div>
+                <p class="hydro-catalog-empty" id="hydroWeightedCatalogError" role="alert" hidden></p>
+                <p class="hydro-catalog-empty" id="hydroWeightedCatalogEmpty" hidden>Nenhum produto encontrado neste catálogo.</p>
+            </section>
+        </div>
+
+        <!-- Modal: item pesável (peso embutido / entrada manual) -->
+        <div class="hydro-weight-modal" id="hydroWeightModal" hidden>
+            <div class="hydro-weight-modal-backdrop" data-weight-close></div>
+            <div class="hydro-weight-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroWeightModalTitle">
+                <div class="hydro-weight-modal-header">
+                    <div>
+                        <p class="hydro-weight-modal-eyebrow">Item vendido por peso</p>
+                        <h3 id="hydroWeightModalTitle">Produto</h3>
+                    </div>
+                    <button type="button" class="hydro-icon-btn hydro-icon-btn-sm" data-weight-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </div>
+
+                <p class="hydro-weight-modal-price" id="hydroWeightModalPrice">R$ 0,00/kg</p>
+
+                <label for="hydroWeightInput">Quantidade</label>
+                <div class="hydro-weight-unit-toggle" id="hydroWeightUnitToggle">
+                    <button type="button" class="hydro-weight-unit-btn hydro-active" data-unit="g">Gramas (g)</button>
+                    <button type="button" class="hydro-weight-unit-btn" data-unit="kg">Quilos (kg)</button>
+                </div>
+                <div class="hydro-cash-input-wrap">
+                    <input type="text" inputmode="decimal" id="hydroWeightInput" autocomplete="off" placeholder="0">
+                    <span id="hydroWeightUnitSuffix">g</span>
+                </div>
+
+                <div class="hydro-weight-modal-total">
+                    <span>Total do item</span>
+                    <span id="hydroWeightModalTotal">R$ 0,00</span>
+                </div>
+
+                <div class="hydro-order-actions">
+                    <button type="button" class="hydro-btn hydro-btn-outline" data-weight-close>Cancelar</button>
+                    <button type="button" class="hydro-btn hydro-btn-primary" id="hydroWeightConfirmBtn">Adicionar à venda</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: senha de autorização (abre a aba Cancelar Venda) -->
+        <div class="hydro-weight-modal" id="hydroAuthModal" hidden>
+            <div class="hydro-weight-modal-backdrop" data-auth-close></div>
+            <form class="hydro-weight-modal-dialog" id="hydroAuthForm" role="dialog" aria-modal="true" aria-labelledby="hydroAuthTitle" autocomplete="off">
+                <div class="hydro-weight-modal-header">
+                    <div>
+                        <p class="hydro-weight-modal-eyebrow">Área restrita</p>
+                        <h3 id="hydroAuthTitle">Autorização do gerente</h3>
+                    </div>
+                    <button type="button" class="hydro-icon-btn hydro-icon-btn-sm" data-auth-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </div>
+
+                <p class="hydro-auth-desc">Para cancelar uma venda, o gerente ou o administrador precisa digitar a
+                    senha de autorização dele. Essa senha é cadastrada pelo administrador na tela Equipe.</p>
+
+                <label for="hydroAuthPin">Senha de autorização</label>
+                <div class="hydro-cash-input-wrap">
+                    <input type="password" id="hydroAuthPin" inputmode="numeric" maxlength="8"
+                        autocomplete="off" placeholder="••••">
+                </div>
+                <p class="hydro-auth-error" id="hydroAuthError" hidden></p>
+
+                <div class="hydro-order-actions">
+                    <button type="button" class="hydro-btn hydro-btn-outline" data-auth-close>Voltar</button>
+                    <button type="submit" class="hydro-btn hydro-btn-primary" id="hydroAuthConfirmBtn">Autorizar</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Modal: confirmar o cancelamento de uma venda -->
+        <div class="hydro-weight-modal" id="hydroCancelConfirmModal" hidden>
+            <div class="hydro-weight-modal-backdrop" data-cancel-confirm-close></div>
+            <div class="hydro-weight-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroCancelConfirmTitle">
+                <div class="hydro-weight-modal-header">
+                    <div>
+                        <p class="hydro-weight-modal-eyebrow hydro-eyebrow-danger">Cancelar venda</p>
+                        <h3 id="hydroCancelConfirmTitle">Pedido #0000</h3>
+                    </div>
+                    <button type="button" class="hydro-icon-btn hydro-icon-btn-sm" data-cancel-confirm-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </div>
+
+                <p class="hydro-auth-desc" id="hydroCancelConfirmDesc"></p>
+
+                <label for="hydroCancelMotivo">Motivo (opcional)</label>
+                <textarea id="hydroCancelMotivo" class="hydro-cancel-motivo" rows="2" maxlength="255"
+                    placeholder="Ex.: cliente desistiu da compra"></textarea>
+
+                <div class="hydro-order-actions">
+                    <button type="button" class="hydro-btn hydro-btn-outline" data-cancel-confirm-close>Voltar</button>
+                    <button type="button" class="hydro-btn hydro-btn-danger" id="hydroCancelConfirmBtn">Cancelar venda</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: detalhes da venda (Histórico de Vendas) -->
+        <div class="hydro-weight-modal" id="hydroSaleDetailModal" hidden>
+            <div class="hydro-weight-modal-backdrop" data-sale-detail-close></div>
+            <div class="hydro-weight-modal-dialog hydro-sale-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="hydroSaleDetailTitle">
+                <div class="hydro-weight-modal-header">
+                    <div>
+                        <p class="hydro-weight-modal-eyebrow" id="hydroSaleDetailWhen">--</p>
+                        <h3 id="hydroSaleDetailTitle">Pedido #0000</h3>
+                    </div>
+                    <button type="button" class="hydro-icon-btn hydro-icon-btn-sm" data-sale-detail-close aria-label="Fechar">
+                        <i class="hydro-ic hydro-ic-close"></i>
+                    </button>
+                </div>
+
+                <div class="hydro-sale-detail-meta">
+                    <div>
+                        <span>Usuário</span>
+                        <strong id="hydroSaleDetailUser">—</strong>
+                    </div>
+                    <div>
+                        <span>Forma de pagamento</span>
+                        <strong id="hydroSaleDetailPayment">—</strong>
+                    </div>
+                </div>
+
+                <div class="hydro-sale-detail-cancelled" id="hydroSaleDetailCancelled" hidden></div>
+
+                <div class="hydro-sale-detail-meta" id="hydroSaleDetailCashRow" hidden>
+                    <div>
+                        <span>Valor recebido</span>
+                        <strong id="hydroSaleDetailReceived">R$ 0,00</strong>
+                    </div>
+                    <div>
+                        <span>Troco</span>
+                        <strong id="hydroSaleDetailChange">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <p class="hydro-order-section-label">Itens</p>
+                <div class="hydro-items-table-wrap hydro-sale-detail-items-wrap">
+                    <table class="hydro-items-table">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Qtd</th>
+                                <th>Unitário</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody id="hydroSaleDetailItems"></tbody>
+                    </table>
+                </div>
+
+                <div class="hydro-order-totals">
+                    <div class="hydro-order-total-line">
+                        <span>Subtotal</span>
+                        <span id="hydroSaleDetailSubtotal">R$ 0,00</span>
+                    </div>
+                    <div class="hydro-order-total-row">
+                        <span>Total</span>
+                        <span id="hydroSaleDetailTotal">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="accessibility-widget">
+        <button id="font-plus" data-font-action="increase">A+</button>
+        <button id="font-minus" data-font-action="decrease">A−</button>
+    </div>
+
+    <script src="../js/hydro-store.js"></script>
+    <script src="../js/api.js?v=2026112820"></script>
+    <script src="../js/sugestoes-busca.js?v=2026112870"></script>
+    <script src="../js/menu-submenu.js?v=2026112605"></script>
+    <script src="../js/notificacoes.js?v=2026112840"></script>
+    <script src="../js/trocar-filial.js?v=20261126"></script>
+    <script src="../js/privacidade-menu.js"></script>
+    <script src="../js/public-demo.js?v=2026112820"></script>
+    <script src="../js/font-size.js"></script>
+    <script src="../js/barcode-scanner.js"></script>
+    <script src="../js/caixa.js?v=2026112870"></script>
+</body>
+
+</html>

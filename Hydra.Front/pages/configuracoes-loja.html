@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydra · Dados da Loja</title>
+  <link rel="icon" type="image/png" href="../img/logo-hydra.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/controle-estoque.css?v=2026112860">
+    <link rel="stylesheet" href="../css/gerenciar-usuarios.css">
+    <link rel="stylesheet" href="../css/configuracoes-loja.css?v=2026112810">
+    <link rel="stylesheet" href="../css/menu-submenu.css?v=2026112606">
+    <link rel="stylesheet" href="../css/public-demo.css?v=2026112810">
+    <link rel="stylesheet" href="../css/font-size.css">
+    <link rel="stylesheet" href="../css/avatar.css">
+</head>
+
+<body>
+
+    <!-- Tudo isolado dentro de .hydro-stock para não colidir com o CSS/JS do restante do sistema -->
+    <div class="hydro-stock">
+
+        <button class="hydro-mobile-toggle" id="hydroMobileToggle" aria-label="Abrir menu">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+        </button>
+        <div class="hydro-sidebar-overlay" id="hydroSidebarOverlay"></div>
+
+        <div class="hydro-app">
+
+            <!-- Sidebar -->
+            <aside class="hydro-sidebar" id="hydroSidebar">
+                <a class="hydro-brand" href="controle-estoque.html" aria-label="Ir para o início">
+                    <img src="../img/logo-hydra.png" alt="Hydra PDV">
+                </a>
+
+                <nav class="hydro-menu">
+                    <p class="hydro-menu-label">Menu</p>
+                    <ul>
+                        <li><a href="#" data-view="estoque"><i class="hydro-ic hydro-ic-inventory"></i><span>Estoque</span></a></li>
+                        <li><a href="#" data-view="caixa"><i class="hydro-ic hydro-ic-drawer"></i><span>Vendas</span></a>
+                        </li>
+                        <li><a href="#" data-view="relatorio"><i
+                                    class="hydro-ic hydro-ic-home"></i><span>Relatório</span></a></li>
+                    </ul>
+                </nav>
+
+                <div class="hydro-menu hydro-menu-admin">
+                    <p class="hydro-menu-label" id="hydroMenuAdminLabel"><span class="hydro-menu-restricted">Admin</span></p>
+                    <ul>
+                        <li id="hydroLiEquipe"><a href="gerenciar-usuarios.html"><i
+                                    class="hydro-ic hydro-ic-users"></i><span>Equipe</span></a></li>
+                        <li id="hydroLiConfig">
+                            <div class="hydro-submenu">
+                                <button type="button" class="hydro-submenu-toggle" aria-expanded="true" aria-controls="hydroSubmenuConfig" data-demo-allow><i class="hydro-ic hydro-ic-gear"></i><span>Configurações</span><i class="hydro-submenu-seta" aria-hidden="true"></i></button>
+                                <ul class="hydro-submenu-itens" id="hydroSubmenuConfig">
+                                    <li><a href="configuracoes-loja.html" class="hydro-active" aria-current="page">Dados da loja</a></li>
+                                    <li><a href="filiais.html">Filiais</a></li>
+                                </ul>
+                            </div>
+                        </li>
+                        <li id="hydroLiCargos"><a href="cargos.html"><i
+                                    class="hydro-ic hydro-ic-shield"></i><span>Cargos</span></a></li>
+                        <li id="hydroLiPromocoes"><a href="promocoes.html"><i
+                                    class="hydro-ic hydro-ic-tag"></i><span>Promoções</span></a></li>
+                    </ul>
+                </div>
+
+                <div class="hydro-menu hydro-menu-bottom">
+                    <p class="hydro-menu-label">Geral</p>
+                    <ul>
+                        <li><a href="#" data-view="sair"><i class="hydro-ic hydro-ic-exit"></i><span>Sair</span></a>
+                        </li>
+                    </ul>
+                </div>
+            </aside>
+
+            <!-- Main -->
+            <main class="hydro-main">
+                <header class="hydro-topbar">
+                    <div class="hydro-topbar-title">
+                        <h1>Dados da Loja</h1>
+                        <span class="hydro-restricted-badge" id="hydroConfigAdminBadge"><i class="hydro-ic hydro-ic-lock"></i> Apenas Administrador</span>
+                    </div>
+                    <div class="hydro-topbar-actions">
+                        <button class="hydro-icon-btn" aria-label="Notificações">
+                            <i class="hydro-ic hydro-ic-bell"></i>
+                            <span class="hydro-notif-dot"></span>
+                        </button>
+                        <div class="hydro-user">
+                            <span class="hydro-avatar" id="hydroUserAvatar" role="img" aria-label="Usuário"></span>
+                            <span class="hydro-user-name" id="hydroUserName"></span>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="hydro-filial-atual-intro" data-hydro-config-admin>
+                    <p class="hydro-settings-intro" id="hydroSettingsIntro">
+                        Dados da filial em que você está trabalhando agora: <strong id="hydroFilialAtualNome">carregando…</strong>.
+                        Esta tela é só para consulta; para mudar algum dado, use o botão ao lado.
+                    </p>
+                    <a href="filiais.html" class="hydro-btn hydro-btn-outline" id="hydroLinkEditarFilial">
+                        <i class="hydro-ic hydro-ic-pencil"></i> Editar dados da filial
+                    </a>
+                </div>
+
+                <form id="hydroSettingsForm" novalidate>
+
+                    <section class="hydro-card" data-hydro-config-admin>
+                        <div class="hydro-card-header">
+                            <h2>Identidade da loja</h2>
+                            <p>Nome da filial ativa e logo da loja.</p>
+                        </div>
+                        <div class="hydro-card-body">
+                            <div class="hydro-logo-row">
+                                <div class="hydro-logo-preview" id="hydroLogoPreview">
+                                    <i class="hydro-ic hydro-ic-image"></i>
+                                </div>
+
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroNomeLoja">Nome da filial</label>
+                                <input type="text" id="hydroNomeLoja" readonly>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hydro-card" data-hydro-config-admin>
+                        <div class="hydro-card-header">
+                            <h2>Dados cadastrais</h2>
+                            <p>CNPJ e telefone da filial ativa.</p>
+                        </div>
+                        <div class="hydro-card-body hydro-settings-grid">
+                            <div class="hydro-form-group">
+                                <label for="hydroCnpj"><i class="hydro-ic hydro-ic-building"></i> CNPJ</label>
+                                <input type="text" id="hydroCnpj" readonly>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroTelefone"><i class="hydro-ic hydro-ic-phone"></i> Telefone</label>
+                                <input type="text" id="hydroTelefone" readonly>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hydro-card" data-hydro-config-admin>
+                        <div class="hydro-card-header">
+                            <h2>Endereço</h2>
+                            <p>Endereço da filial ativa.</p>
+                        </div>
+                        <div class="hydro-card-body hydro-settings-grid">
+                            <div class="hydro-form-group">
+                                <label for="hydroCep">CEP</label>
+                                <input type="text" id="hydroCep" readonly>
+                            </div>
+                            <div class="hydro-form-group hydro-span-2">
+                                <label for="hydroEndereco"><i class="hydro-ic hydro-ic-map-pin"></i> Endereço</label>
+                                <input type="text" id="hydroEndereco" readonly>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroCidade">Cidade</label>
+                                <input type="text" id="hydroCidade" readonly>
+                            </div>
+                            <div class="hydro-form-group">
+                                <label for="hydroEstado">Estado</label>
+                                <input type="text" id="hydroEstado" readonly>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hydro-card" id="hydroMercadoPagoCard" data-hydro-config-admin>
+                        <div class="hydro-card-header">
+                            <h2>Recebimento Pix com QR Code</h2>
+                            <p>Conecte a conta Mercado Pago da loja para gerar cobranças dinâmicas no Caixa.</p>
+                        </div>
+                        <div class="hydro-card-body">
+                            <p id="hydroMercadoPagoStatus" role="status" aria-live="polite">
+                                Verificando conexão com o Mercado Pago…
+                            </p>
+                            <div class="hydro-mp-actions">
+                                <button type="button" class="hydro-btn hydro-btn-primary" id="hydroMercadoPagoConnect">
+                                    Conectar Mercado Pago
+                                </button>
+                                <button type="button" class="hydro-btn hydro-btn-outline" id="hydroMercadoPagoDisconnect" hidden>
+                                    Desconectar conta
+                                </button>
+                            </div>
+                            <p class="hydro-field-hint">
+                                O dinheiro é recebido diretamente na conta Mercado Pago conectada. Tokens são armazenados criptografados no servidor.
+                            </p>
+                        </div>
+                    </section>
+
+                    <section class="hydro-card hydro-alertas-card hydro-alertas-preview" id="hydroAlertasPreview" hidden>
+                        <div class="hydro-card-header">
+                            <h2>Telefones para alertas de estoque e validade</h2>
+                            <p>Prévia da área de cadastro. Esta demonstração não salva nem exibe telefones.</p>
+                        </div>
+                        <div class="hydro-card-body">
+                            <div class="hydro-settings-grid">
+                                <div class="hydro-form-group">
+                                    <label for="hydroAlertasPreviewTelefone">Seu número pessoal de WhatsApp</label>
+                                    <input type="tel" id="hydroAlertasPreviewTelefone" placeholder="Celular com DDD"
+                                        autocomplete="off" readonly aria-describedby="hydroAlertasPreviewAjuda">
+                                    <small class="hydro-alertas-hint" id="hydroAlertasPreviewAjuda">
+                                        Prévia visual: nenhum número será cadastrado.
+                                    </small>
+                                </div>
+                                <div class="hydro-form-group hydro-alertas-consentimento-grupo">
+                                    <label class="hydro-alertas-consentimento" for="hydroAlertasPreviewConsentimento">
+                                        <input type="checkbox" id="hydroAlertasPreviewConsentimento" disabled>
+                                        <span>Confirmação de autorização para receber alertas pelo WhatsApp.</span>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="hydro-alertas-acoes">
+                                <button type="button" class="hydro-btn hydro-btn-outline" disabled>
+                                    Adicionar telefone
+                                </button>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hydro-card hydro-alertas-card" id="alertas" hidden>
+                    <div class="hydro-card-header">
+                        <h2>Telefones para alertas de estoque e validade</h2>
+                        <p>Cadastre seu número pessoal para receber os avisos diários. Cada número adicional precisa de autorização própria.</p>
+                    </div>
+                    <div class="hydro-card-body">
+                        <p class="hydro-alertas-hint">
+                            O número que envia as mensagens é configurado na Meta pelo responsável técnico. Os números abaixo são os que receberão os alertas; no modo de teste, autorize cada um também no painel da Meta.
+                        </p>
+                        <div class="hydro-settings-grid">
+                            <div class="hydro-form-group">
+                                <label for="hydroAlertasTelefoneNovo">Seu número pessoal de WhatsApp</label>
+                                <input type="tel" id="hydroAlertasTelefoneNovo" inputmode="tel"
+                                    autocomplete="tel-national" placeholder="(11) 99999-8888"
+                                    aria-describedby="hydroAlertasTelefoneAjuda">
+                                <small class="hydro-alertas-hint" id="hydroAlertasTelefoneAjuda">
+                                    Use um celular brasileiro com DDD.
+                                </small>
+                            </div>
+                            <div class="hydro-form-group hydro-alertas-consentimento-grupo">
+                                <label class="hydro-alertas-consentimento" for="hydroAlertasConsentimentoNovo">
+                                    <input type="checkbox" id="hydroAlertasConsentimentoNovo">
+                                    <span>Confirmo que sou titular deste número ou que a pessoa autorizou receber alertas do Hydra pelo WhatsApp.
+                                        Ela pode cancelar respondendo SAIR.</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="hydro-alertas-acoes">
+                            <button type="button" class="hydro-btn hydro-btn-outline" id="hydroAlertasAdicionar">
+                                Adicionar telefone
+                            </button>
+                        </div>
+                        <ul class="hydro-alertas-destinatarios" id="hydroAlertasDestinatarios"
+                            aria-label="Telefones que recebem alertas"></ul>
+                        <p class="hydro-alertas-sem-destinatarios" id="hydroAlertasSemDestinatarios">
+                            Nenhum telefone autorizado cadastrado.
+                        </p>
+
+                        <div class="hydro-settings-grid">
+                            <div class="hydro-form-group">
+                                <label for="hydroAlertasCanal">Como prefere receber</label>
+                                <select id="hydroAlertasCanal">
+                                    <option value="whatsapp">WhatsApp</option>
+                                    <option value="email">E-mail</option>
+                                    <option value="ambos">WhatsApp e e-mail</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <fieldset class="hydro-alertas-opcoes">
+                            <legend>O que deseja acompanhar</legend>
+                            <label><input type="checkbox" id="hydroAlertaEstoque">
+                                Produtos abaixo do estoque mínimo</label>
+                            <label><input type="checkbox" id="hydroAlertaValidade">
+                                Produtos perto do vencimento</label>
+                            <div class="hydro-form-group hydro-alertas-dias">
+                                <label for="hydroDiasValidade">Avisar com quantos dias de antecedência?</label>
+                                <select id="hydroDiasValidade">
+                                    <option value="3">3 dias</option>
+                                    <option value="7">7 dias</option>
+                                    <option value="15">15 dias</option>
+                                </select>
+                            </div>
+                        </fieldset>
+
+                        <div class="hydro-alertas-acoes">
+                            <button type="button" class="hydro-btn hydro-btn-primary" id="hydroAlertasSalvar">
+                                Salvar alertas
+                            </button>
+                            <button type="button" class="hydro-btn hydro-btn-outline" id="hydroAlertasTeste" disabled>
+                                Enviar mensagem de teste
+                            </button>
+                        </div>
+                        <p class="hydro-alertas-status" id="hydroAlertasStatus" role="status" aria-live="polite">
+                            Alertas desligados.
+                        </p>
+
+                        <div class="hydro-alertas-historico">
+                            <h3>Últimos envios</h3>
+                            <p id="hydroAlertasSemEnvios">Nenhum resumo enviado ainda.</p>
+                            <ul id="hydroAlertasEnvios" aria-label="Últimos envios de alertas"></ul>
+                        </div>
+                    </div>
+                    </section>
+
+                </form>
+
+            </main>
+        </div>
+
+        <div class="hydro-toast" id="hydroToast"></div>
+
+    </div>
+
+    <div class="accessibility-widget">
+        <button id="font-plus" data-font-action="increase">A+</button>
+        <button id="font-minus" data-font-action="decrease">A−</button>
+    </div>
+
+    <script src="../js/api.js?v=2026112820"></script>
+    <script src="../js/menu-submenu.js?v=2026112605"></script>
+
+    <script src="../js/notificacoes.js?v=2026112840"></script>
+    <script src="../js/trocar-filial.js?v=20261126"></script>
+    <script src="../js/privacidade-menu.js"></script>
+    <script src="../js/public-demo.js?v=2026112820"></script>
+    <script src="../js/font-size.js"></script>
+    <script src="../js/configuracoes-loja.js?v=2026112810"></script>
+</body>
+
+</html>
