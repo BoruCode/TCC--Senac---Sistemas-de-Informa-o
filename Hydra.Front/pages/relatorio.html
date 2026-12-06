@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/dashboard.css?v=2026112830">
-    <link rel="stylesheet" href="../css/relatorio-estoque.css?v=2026112870">
+    <link rel="stylesheet" href="../css/relatorio-estoque.css?v=2026120602">
     <link rel="stylesheet" href="../css/sugestoes-busca.css?v=2026112870">
     <link rel="stylesheet" href="../css/menu-submenu.css?v=2026112606">
     <link rel="stylesheet" href="../css/public-demo.css?v=2026112810">
@@ -119,6 +119,13 @@
                                 <label for="reCategoria">Categoria</label>
                                 <select id="reCategoria">
                                     <option value="">Todas</option>
+                                </select>
+                            </div>
+                            <div class="re-campo re-campo-estoque">
+                                <label for="reEstoque">Situação do estoque</label>
+                                <select id="reEstoque">
+                                    <option value="">Todos os produtos</option>
+                                    <option value="abaixo_minimo">Abaixo do mínimo</option>
                                 </select>
                             </div>
                         </div>
@@ -243,8 +250,8 @@
     <!-- jsPDF + AutoTable (MIT), servidos daqui mesmo: a CSP só aceita scripts do próprio site. -->
     <script src="../js/vendor/jspdf.umd.min.js?v=4.2.1"></script>
     <script src="../js/vendor/jspdf.plugin.autotable.min.js?v=5.0.9"></script>
-    <script src="../js/relatorio-estoque-pdf.js?v=2026112840"></script>
-    <script src="../js/relatorio-estoque.js?v=2026112870"></script>
+    <script src="../js/relatorio-estoque-pdf.js?v=2026120602"></script>
+    <script src="../js/relatorio-estoque.js?v=2026120602"></script>
 </body>
 
 </html>

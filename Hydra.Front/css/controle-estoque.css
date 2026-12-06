@@ -949,6 +949,234 @@ body {
     max-width: 540px;
 }
 
+/* ============ Entrada / Saída de estoque (lista de itens) ============
+   Abre por cima da tela de Estoque (openMovementModal). Mais larga que os
+   outros modais porque a entrada tem custo, lote e validade por item. */
+.hydro-modal.hydro-modal--mov {
+    max-width: 980px;
+    /* Título e rodapé (resumo + Finalizar) fixos; só o meio rola. */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.hydro-modal--mov .hydro-modal-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.hydro-modal--mov .hydro-form-group textarea {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--input-bg, #fff);
+    resize: vertical;
+    outline: none;
+}
+
+.hydro-modal--mov .hydro-form-group textarea:focus {
+    border-color: var(--navy-active);
+}
+
+.hydro-mov-busca {
+    width: auto;
+}
+
+/* O campo de busca usa o visual de .hydro-search, não o de .hydro-form-group. */
+.hydro-form-group .hydro-mov-busca input {
+    padding: 2px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.hydro-mov-busca:focus-within {
+    border-color: var(--navy-active);
+}
+
+.hydro-mov-vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 26px 16px;
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-md);
+    text-align: center;
+    color: var(--muted);
+}
+
+.hydro-mov-vazio .hydro-ic {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 4px;
+    color: var(--muted-soft);
+}
+
+.hydro-mov-vazio p {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.hydro-mov-vazio span {
+    font-size: 12.5px;
+}
+
+.hydro-mov-tabela-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.hydro-mov-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+}
+
+.hydro-mov-tabela th {
+    padding: 9px 8px;
+    background: var(--soft, #f1f3f9);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.hydro-mov-tabela td {
+    padding: 10px 8px;
+    border-top: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.hydro-mov-tabela .hydro-col-actions {
+    width: 48px;
+    text-align: right;
+}
+
+.hydro-mov-produto {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 160px;
+}
+
+.hydro-mov-tabela th:first-child,
+.hydro-mov-tabela td:first-child {
+    padding-left: 14px;
+}
+
+.hydro-mov-produto strong {
+    font-weight: 700;
+    color: var(--navy-900);
+}
+
+.hydro-mov-produto span {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.hydro-mov-produto .hydro-mov-aviso {
+    font-weight: 600;
+    color: var(--red);
+}
+
+.hydro-mov-linha-erro td {
+    background: var(--red-bg);
+}
+
+.hydro-mov-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--ink);
+    background: var(--input-bg, #fff);
+    outline: none;
+}
+
+.hydro-mov-input:focus {
+    border-color: var(--navy-active);
+}
+
+.hydro-mov-tabela input[data-campo="custo"] { width: 88px; }
+.hydro-mov-tabela input[data-campo="lote"] { width: 100px; }
+.hydro-mov-tabela input[data-campo="validade"] { width: 132px; }
+
+.hydro-mov-qtd {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.hydro-mov-qtd input {
+    width: 84px;
+}
+
+.hydro-mov-qtd span {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.hydro-mov-remover:hover {
+    color: var(--red);
+}
+
+.hydro-mov-erro {
+    margin: 0;
+    padding: 10px 14px;
+    border: 1px solid var(--red-border);
+    border-radius: 10px;
+    background: var(--red-bg);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--red);
+}
+
+.hydro-mov-resumo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.hydro-mov-resumo strong {
+    font-size: 15px;
+    color: var(--navy-900);
+}
+
+.hydro-modal-footer .hydro-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 640px) {
+    .hydro-modal--mov .hydro-modal-footer {
+        flex-wrap: wrap;
+    }
+
+    .hydro-mov-resumo {
+        width: 100%;
+    }
+}
+
 /* Seções do formulário "Editar produto" (controle-estoque.js). */
 .hydro-edit-secao {
     display: flex;

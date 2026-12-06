@@ -40,6 +40,7 @@
         ate: $('reAte'),
         busca: $('reBusca'),
         categoria: $('reCategoria'),
+        estoque: $('reEstoque'),
         pdf: $('rePdf'),
         info: $('reInfo'),
         situacao: $('reSituacao'),
@@ -76,6 +77,8 @@
         ate: '',
         busca: '',
         categoria: '',
+        /** '' (todos) ou 'abaixo_minimo': só esgotados, no mínimo ou abaixo dele. */
+        estoque: '',
         diasValidade: 30,
         tipo: 'todas',
         pagina: 1,
@@ -179,6 +182,7 @@
         const partes = [];
         if (state.busca) partes.push(`produto “${escapeHtml(state.busca)}”`);
         if (state.categoria) partes.push(`categoria ${escapeHtml(state.categoria)}`);
+        if (state.estoque === 'abaixo_minimo') partes.push('só abaixo do mínimo');
         return partes;
     }
 
@@ -225,7 +229,7 @@
 
     function dicaSemMovimento() {
         const dicas = ['Mude a data inicial e a data final'];
-        if (state.busca || state.categoria) dicas.push('ou limpe a busca e a categoria');
+        if (state.busca || state.categoria || state.estoque) dicas.push('ou limpe a busca, a categoria e a situação do estoque');
         return `${dicas.join(' ')}.`;
     }
 
@@ -241,6 +245,7 @@
         });
         if (state.busca) lista.set('busca', state.busca);
         if (state.categoria) lista.set('categoria', state.categoria);
+        if (state.estoque) lista.set('estoque', state.estoque);
         Object.entries(extra || {}).forEach(([chave, valor]) => lista.set(chave, valor));
         return lista.toString();
     }
@@ -371,7 +376,10 @@
         dom.conteudo.movimentacoes.hidden = !lista;
         dom.ajudaMovimento.innerHTML = lista
             ? 'Cada entrada e saída do período, da mais recente para a mais antiga, com o motivo e quem registrou.'
-            : 'Quanto entrou e quanto foi vendido de cada produto no período. <strong>Vendido</strong> já desconta as vendas canceladas. '
+            : (state.estoque === 'abaixo_minimo'
+                ? 'Produtos esgotados, no estoque mínimo ou abaixo dele — <strong>mesmo os que não tiveram entrada nem venda no período</strong> (aparecem com —). '
+                : 'Quanto entrou e quanto foi vendido de cada produto no período. ')
+                + '<strong>Vendido</strong> já desconta as vendas canceladas. '
                 + 'Perdas, vencimentos e ajustes aparecem em <strong>Cada movimentação</strong>. Toque no nome de uma coluna para ordenar.';
     }
 
@@ -522,7 +530,7 @@
         const lista = state.dados.em_falta || [];
         if (!lista.length) {
             alvo.innerHTML = vazio('Nenhum produto em falta',
-                state.busca || state.categoria ? 'Nenhum produto da busca está no mínimo ou abaixo dele.' : 'Todos os produtos estão acima do estoque mínimo.');
+                state.busca || state.categoria || state.estoque ? 'Nenhum produto da busca está no mínimo ou abaixo dele.' : 'Todos os produtos estão acima do estoque mínimo.');
             return;
         }
         const linhas = lista.map((item) => `<tr>${celulaProduto(item.nome, item.categoria)}`
@@ -644,6 +652,7 @@
                 tipo,
                 busca: state.busca,
                 categoria: state.categoria,
+                estoque: state.estoque,
                 geradoPor: state.usuario ? state.usuario.nome : '',
             });
         } catch (erro) {
@@ -725,6 +734,13 @@
         dom.categoria.addEventListener('change', () => {
             state.categoria = dom.categoria.value;
             state.pagina = 1;
+            carregar();
+        });
+
+        dom.estoque.addEventListener('change', () => {
+            state.estoque = dom.estoque.value;
+            state.pagina = 1;
+            renderizarVisao(); // o texto de ajuda muda com o filtro
             carregar();
         });
 

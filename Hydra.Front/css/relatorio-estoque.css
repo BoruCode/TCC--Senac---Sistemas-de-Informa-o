@@ -168,7 +168,8 @@ html[data-hydra-theme="dark"] .hydro-dash {
     flex: 2 1 240px;
 }
 
-.re-campo-categoria {
+.re-campo-categoria,
+.re-campo-estoque {
     flex: 1 1 170px;
     max-width: 220px;
 }
@@ -714,6 +715,7 @@ th[aria-sort="descending"] .re-ordenar::after { content: "↓"; opacity: 1; }
 
     .re-campo-busca,
     .re-campo-categoria,
+    .re-campo-estoque,
     .re-btn-pdf {
         flex: 1 1 100%;
         max-width: none;

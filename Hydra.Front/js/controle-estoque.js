@@ -472,17 +472,29 @@
         });
     }
 
-    function openModal({ title, bodyHtml, footerHtml, onMount, largo }) {
+    // Chamado antes de fechar pelo Esc, por clique fora ou por "Cancelar";
+    // devolvendo false o modal continua aberto (Entrada/Saída com itens).
+    let modalAntesDeFechar = null;
+
+    function openModal({ title, bodyHtml, footerHtml, onMount, largo, classe, antesDeFechar }) {
         modalTitle.textContent = title;
         modalBody.innerHTML = bodyHtml;
         modalFooter.innerHTML = footerHtml;
+        const modalEl = modalOverlay.querySelector('.hydro-modal');
         // "largo": formulário com campos lado a lado (Editar produto).
-        modalOverlay.querySelector('.hydro-modal').classList.toggle('hydro-modal--largo', Boolean(largo));
+        modalEl.classList.toggle('hydro-modal--largo', Boolean(largo));
+        // "classe": modal com layout próprio (Entrada/Saída de estoque).
+        modalEl.classList.remove('hydro-modal--mov');
+        if (classe) modalEl.classList.add(classe);
+        modalAntesDeFechar = antesDeFechar || null;
         modalOverlay.classList.add('hydro-show');
         if (onMount) onMount();
     }
 
     function closeModal() {
+        if (!modalOverlay.classList.contains('hydro-show')) return;
+        if (modalAntesDeFechar && !modalAntesDeFechar()) return;
+        modalAntesDeFechar = null;
         closeInventoryCamera();
         modalOverlay.classList.remove('hydro-show');
     }
@@ -825,67 +837,414 @@
         });
     }
 
-    /* ---- Entrada / Saída modal (global) ---- */
+    /* ---- Entrada / Saída de estoque (documento com vários itens) ----
+       Abre por cima da tela de Estoque. O usuário busca o produto, ele
+       entra numa lista, pode ser removido, e "Finalizar" grava tudo de uma
+       vez em POST /api/estoque/documentos (DocumentoEstoqueController):
+       ou o documento inteiro entra, ou nada muda. Na saída o back-end
+       escolhe os lotes por FEFO (vence primeiro, sai primeiro). */
+    const TIPOS_ENTRADA = {
+        compra: 'Compra (com nota fiscal)',
+        devolucao_cliente: 'Devolução de cliente',
+        transferencia: 'Transferência entre filiais',
+        ajuste_inventario: 'Ajuste de inventário',
+    };
+    const MOTIVOS_ENTRADA = {
+        reposicao_programada: 'Reposição programada',
+        compra_emergencial: 'Compra emergencial',
+        devolucao_cliente: 'Devolução de cliente',
+        transferencia_filial: 'Transferência entre filiais',
+        correcao_inventario: 'Correção de inventário',
+        bonificacao: 'Bonificação do fornecedor',
+        outro: 'Outro',
+    };
+    const MOTIVOS_SAIDA = {
+        vencimento: 'Vencimento',
+        perda: 'Perda ou avaria',
+        consumo_interno: 'Consumo interno',
+        transferencia: 'Transferência entre filiais',
+        devolucao_fornecedor: 'Devolução ao fornecedor',
+    };
+    // Mesmas regras do back-end, conferidas aqui para avisar antes de enviar.
+    const ENTRADA_EXIGE_JUSTIFICATIVA = ['devolucao_cliente', 'ajuste_inventario'];
+    const MIN_JUSTIFICATIVA = 10;
+
+    function opcoesHtml(mapa, selecionado) {
+        return Object.entries(mapa)
+            .map(([valor, rotulo]) => `<option value="${valor}"${valor === selecionado ? ' selected' : ''}>${escapeHtml(rotulo)}</option>`)
+            .join('');
+    }
+
+    function numeroDoCampo(valor) {
+        const texto = String(valor ?? '').trim().replace(',', '.');
+        if (texto === '') return null;
+        const n = Number(texto);
+        return Number.isFinite(n) ? n : NaN;
+    }
+
     function openMovementModal(type) {
         const isEntrada = type === 'entrada';
-        const options = products
-            .filter((p) => p.status !== 'inativo')
-            .map((p) => `<option value="${p.id}">${escapeHtml(p.name)} (${formatQuantity(p.quantity, p.unit)})</option>`)
-            .join('');
+        const rotuloAcao = isEntrada ? 'entrada' : 'saída';
+        // Itens da lista: { id, name, unit, saldo, category, quantidade, custo, lote, validade }
+        const itens = [];
+
+        const cabecalhoHtml = isEntrada
+            ? `
+        <div class="hydro-edit-linha">
+          <div class="hydro-form-group">
+            <label for="hydroMovSubtipo">Tipo de entrada *</label>
+            <select id="hydroMovSubtipo">${opcoesHtml(TIPOS_ENTRADA, 'compra')}</select>
+          </div>
+          <div class="hydro-form-group">
+            <label for="hydroMovMotivo">Motivo *</label>
+            <select id="hydroMovMotivo">${opcoesHtml(MOTIVOS_ENTRADA, 'reposicao_programada')}</select>
+          </div>
+        </div>
+        <div class="hydro-edit-linha">
+          <div class="hydro-form-group">
+            <label for="hydroMovFornecedor">Fornecedor <span class="hydro-mov-obrig-compra">*</span></label>
+            <input type="text" id="hydroMovFornecedor" maxlength="150" placeholder="Ex.: Distribuidora Santa Clara">
+          </div>
+          <div class="hydro-form-group">
+            <label for="hydroMovNota">Nº da nota fiscal <span class="hydro-mov-obrig-compra">*</span></label>
+            <input type="text" id="hydroMovNota" maxlength="30" placeholder="Ex.: 148.902">
+          </div>
+        </div>
+        <div class="hydro-form-group">
+          <label for="hydroMovJustificativa">Descrição <span class="hydro-edit-opcional" id="hydroMovJustAjuda">(opcional)</span></label>
+          <input type="text" id="hydroMovJustificativa" maxlength="500" placeholder="Ex.: Reposição semanal conforme pedido 4412">
+        </div>`
+            : `
+        <div class="hydro-form-group">
+          <label for="hydroMovSubtipo">Motivo da saída *</label>
+          <select id="hydroMovSubtipo">${opcoesHtml(MOTIVOS_SAIDA, 'vencimento')}</select>
+        </div>
+        <div class="hydro-form-group">
+          <label for="hydroMovJustificativa">Justificativa * <span class="hydro-edit-opcional">(mínimo 10 caracteres)</span></label>
+          <textarea id="hydroMovJustificativa" rows="2" maxlength="500" placeholder="Ex.: Produtos vencidos retirados da gôndola na conferência da manhã."></textarea>
+        </div>
+        <p class="hydro-edit-ajuda"><strong>Venda não entra aqui.</strong> A baixa de venda é feita pelo Caixa; esta tela registra só as saídas manuais.</p>`;
 
         openModal({
-            title: isEntrada ? 'Entrada de estoque' : 'Saída de estoque',
+            title: isEntrada ? 'Nova entrada de estoque' : 'Nova saída de estoque',
+            classe: 'hydro-modal--mov',
             bodyHtml: `
-        <div class="hydro-form-group">
-          <label for="hydroMoveProduct">Produto</label>
-          <select id="hydroMoveProduct">${options}</select>
-        </div>
-        <div class="hydro-form-group">
-          <label for="hydroMoveQty">Quantidade</label>
-          <input type="number" id="hydroMoveQty" min="1" value="10">
-        </div>
+        <fieldset class="hydro-edit-secao">
+          <legend>Documento</legend>
+          ${cabecalhoHtml}
+        </fieldset>
+        <fieldset class="hydro-edit-secao">
+          <legend>Itens da ${rotuloAcao}</legend>
+          <div class="hydro-form-group">
+            <label for="hydroMovBusca">Buscar produto</label>
+            <div class="hydro-search hydro-mov-busca">
+              <i class="hydro-ic hydro-ic-search"></i>
+              <input type="text" id="hydroMovBusca" autocomplete="off" placeholder="Nome do produto ou código de barras">
+            </div>
+          </div>
+          <div class="hydro-mov-lista" id="hydroMovLista"></div>
+        </fieldset>
+        <p class="hydro-mov-erro" id="hydroMovErro" role="alert" hidden></p>
       `,
             footerHtml: `
+        <div class="hydro-mov-resumo" id="hydroMovResumo"></div>
         <button class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroModalCancelBtn">Cancelar</button>
-        <button class="hydro-btn ${isEntrada ? 'hydro-btn-primary' : 'hydro-btn-danger'} hydro-btn-sm" id="hydroModalConfirmBtn">Confirmar ${isEntrada ? 'entrada' : 'saída'}</button>
+        <button class="hydro-btn ${isEntrada ? 'hydro-btn-primary' : 'hydro-btn-danger'} hydro-btn-sm" id="hydroModalConfirmBtn">Finalizar ${rotuloAcao}</button>
       `,
+            // Clicar fora ou apertar Esc com itens na lista pede confirmação:
+            // um clique errado não pode jogar fora uma nota inteira digitada.
+            antesDeFechar: () => itens.length === 0 || window.confirm(`Descartar a ${rotuloAcao} com ${itens.length} ${itens.length === 1 ? 'item' : 'itens'}?`),
         });
 
-        document.getElementById('hydroModalCancelBtn').addEventListener('click', closeModal);
-        document.getElementById('hydroModalConfirmBtn').addEventListener('click', async () => {
-            const productId = Number(document.getElementById('hydroMoveProduct').value);
-            const qty = Math.max(1, Number(document.getElementById('hydroMoveQty').value) || 0);
-            const p = products.find((x) => x.id === productId);
-            if (!p) return;
+        const listaEl = document.getElementById('hydroMovLista');
+        const resumoEl = document.getElementById('hydroMovResumo');
+        const erroEl = document.getElementById('hydroMovErro');
+        const buscaEl = document.getElementById('hydroMovBusca');
+        const confirmBtn = document.getElementById('hydroModalConfirmBtn');
+        const subtipoEl = document.getElementById('hydroMovSubtipo');
+        const justificativaEl = document.getElementById('hydroMovJustificativa');
 
-            if (!isEntrada && qty > p.quantity) {
-                showToast('Quantidade maior que o estoque disponível');
+        function mostrarErro(mensagem) {
+            erroEl.textContent = mensagem || '';
+            erroEl.hidden = !mensagem;
+            if (mensagem) erroEl.scrollIntoView({ block: 'nearest' });
+        }
+
+        // Entrada: fornecedor e nota só são obrigatórios na Compra.
+        function atualizarCabecalhoEntrada() {
+            if (!isEntrada) return;
+            const compra = subtipoEl.value === 'compra';
+            document.querySelectorAll('.hydro-mov-obrig-compra').forEach((el) => { el.hidden = !compra; });
+            document.getElementById('hydroMovJustAjuda').textContent = ENTRADA_EXIGE_JUSTIFICATIVA.includes(subtipoEl.value)
+                ? '* (mínimo 10 caracteres)'
+                : '(opcional)';
+        }
+
+        function renderResumo() {
+            const unidades = itens.reduce((soma, item) => soma + (Number(numeroDoCampo(item.quantidade)) || 0), 0);
+            let texto = `<span><strong>${itens.length}</strong> ${itens.length === 1 ? 'item' : 'itens'}</span>`
+                + `<span><strong>${unidades.toLocaleString('pt-BR', { maximumFractionDigits: 3 })}</strong> unidades</span>`;
+            if (isEntrada) {
+                const total = itens.reduce((soma, item) => {
+                    const q = Number(numeroDoCampo(item.quantidade)) || 0;
+                    const c = Number(numeroDoCampo(item.custo)) || 0;
+                    return soma + q * c;
+                }, 0);
+                texto += `<span>Custo total <strong>${formatCurrency(total)}</strong></span>`;
+            }
+            resumoEl.innerHTML = texto;
+            confirmBtn.disabled = itens.length === 0;
+        }
+
+        function renderLista() {
+            if (itens.length === 0) {
+                listaEl.innerHTML = `
+          <div class="hydro-mov-vazio">
+            <i class="hydro-ic hydro-ic-box"></i>
+            <p>Nenhum produto na lista</p>
+            <span>Busque acima e escolha o produto para adicioná-lo.</span>
+          </div>`;
+                renderResumo();
                 return;
             }
 
+            const colunasEntrada = isEntrada
+                ? '<th>Custo un. (R$)</th><th>Lote</th><th>Validade</th>'
+                : '';
+            listaEl.innerHTML = `
+        <div class="hydro-mov-tabela-scroll">
+          <table class="hydro-mov-tabela">
+            <thead>
+              <tr>
+                <th>Produto</th>
+                <th>Quantidade</th>
+                ${colunasEntrada}
+                <th class="hydro-col-actions" aria-label="Remover"></th>
+              </tr>
+            </thead>
+            <tbody>
+              ${itens.map((item, i) => {
+                const passo = item.unit === 'un' ? '1' : '0.001';
+                const excede = !isEntrada && Number(numeroDoCampo(item.quantidade)) > item.saldo;
+                const camposEntrada = isEntrada ? `
+                <td><input type="text" inputmode="decimal" class="hydro-mov-input" data-i="${i}" data-campo="custo" value="${escapeHtml(item.custo)}" placeholder="0,00" aria-label="Custo unitário de ${escapeHtml(item.name)}"></td>
+                <td><input type="text" class="hydro-mov-input" data-i="${i}" data-campo="lote" maxlength="50" value="${escapeHtml(item.lote)}" placeholder="Automático" aria-label="Lote de ${escapeHtml(item.name)}"></td>
+                <td><input type="date" class="hydro-mov-input" data-i="${i}" data-campo="validade" value="${escapeHtml(item.validade)}" min="${todayIso()}" aria-label="Validade de ${escapeHtml(item.name)}"></td>` : '';
+                return `
+              <tr class="${excede ? 'hydro-mov-linha-erro' : ''}">
+                <td>
+                  <div class="hydro-mov-produto">
+                    <strong>${escapeHtml(item.name)}</strong>
+                    <span>${escapeHtml(item.category || '')}${item.category ? ' · ' : ''}saldo ${formatQuantity(item.saldo, item.unit)}</span>
+                    ${excede ? `<span class="hydro-mov-aviso">Maior que o saldo (${formatQuantity(item.saldo, item.unit)})</span>` : ''}
+                  </div>
+                </td>
+                <td>
+                  <div class="hydro-mov-qtd">
+                    <input type="number" class="hydro-mov-input" data-i="${i}" data-campo="quantidade" min="${passo}" step="${passo}" value="${escapeHtml(item.quantidade)}" aria-label="Quantidade de ${escapeHtml(item.name)}">
+                    <span>${escapeHtml(item.unit)}</span>
+                  </div>
+                </td>
+                ${camposEntrada}
+                <td class="hydro-col-actions">
+                  <button type="button" class="hydro-icon-btn hydro-mov-remover" data-i="${i}" aria-label="Remover ${escapeHtml(item.name)}" title="Remover da lista">
+                    <i class="hydro-ic hydro-ic-trash"></i>
+                  </button>
+                </td>
+              </tr>`;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>`;
+            renderResumo();
+        }
+
+        function adicionarProduto(produto) {
+            mostrarErro('');
+            const existente = itens.findIndex((item) => item.id === produto.id);
+            if (existente >= 0) {
+                // O mesmo produto duas vezes vira um item só (o back-end recusa repetido).
+                const atual = Number(numeroDoCampo(itens[existente].quantidade)) || 0;
+                itens[existente].quantidade = String(atual + 1);
+                renderLista();
+                showToast(`"${produto.name}" já estava na lista — quantidade +1`);
+                return;
+            }
+            if (!isEntrada && produto.quantity <= 0) {
+                mostrarErro(`"${produto.name}" está sem saldo e não pode sair.`);
+                return;
+            }
+            itens.push({
+                id: produto.id,
+                name: produto.name,
+                unit: produto.unit || 'un',
+                category: produto.category,
+                saldo: produto.quantity,
+                quantidade: '1',
+                custo: isEntrada && produto.costPrice ? String(produto.costPrice.toFixed(2)).replace('.', ',') : '',
+                lote: '',
+                validade: '',
+            });
+            renderLista();
+            // Já deixa a quantidade do novo item pronta para digitar.
+            const campo = listaEl.querySelector(`input[data-i="${itens.length - 1}"][data-campo="quantidade"]`);
+            if (campo) { campo.focus(); campo.select(); }
+        }
+
+        // Edição dos campos da lista sem redesenhar (não perde o foco).
+        listaEl.addEventListener('input', (e) => {
+            const campo = e.target.closest('.hydro-mov-input');
+            if (!campo) return;
+            itens[Number(campo.dataset.i)][campo.dataset.campo] = campo.value;
+            renderResumo();
+        });
+        // Na saída, o aviso de "maior que o saldo" aparece ao sair do campo.
+        listaEl.addEventListener('change', (e) => {
+            if (!isEntrada && e.target.closest('[data-campo="quantidade"]')) renderLista();
+        });
+        listaEl.addEventListener('click', (e) => {
+            const btn = e.target.closest('.hydro-mov-remover');
+            if (!btn) return;
+            itens.splice(Number(btn.dataset.i), 1);
+            mostrarErro('');
+            renderLista();
+            buscaEl.focus();
+        });
+
+        const disponiveis = () => products.filter((p) => p.status !== 'inativo');
+
+        if (window.hydraSugestoesBusca) {
+            window.hydraSugestoesBusca(buscaEl, {
+                rotulo: 'Produtos para adicionar',
+                buscar: (termo) => window.hydraSugestoesBusca
+                    .filtrar(disponiveis(), termo, { nome: (p) => p.name, codigos: (p) => [p.barcode] })
+                    .map((p) => ({
+                        titulo: p.name,
+                        detalhe: `${p.category ? `${p.category} · ` : ''}saldo ${formatQuantity(p.quantity, p.unit)}`,
+                        selo: itens.some((item) => item.id === p.id) ? 'na lista' : '',
+                        desabilitado: !isEntrada && p.quantity <= 0,
+                        dado: p,
+                    })),
+                aoEscolher(item) {
+                    adicionarProduto(item.dado);
+                    buscaEl.value = '';
+                },
+            });
+        }
+        // Enter sem sugestão marcada: código de barras exato (leitor USB).
+        buscaEl.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            e.preventDefault();
+            const termo = buscaEl.value.trim();
+            if (!termo) return;
+            const porCodigo = disponiveis().find((p) => p.barcode && p.barcode === termo);
+            if (porCodigo) {
+                adicionarProduto(porCodigo);
+                buscaEl.value = '';
+            } else if (/^\d{8,14}$/.test(termo)) {
+                mostrarErro(`Nenhum produto ativo com o código ${termo}.`);
+            }
+        });
+
+        if (isEntrada) subtipoEl.addEventListener('change', atualizarCabecalhoEntrada);
+        atualizarCabecalhoEntrada();
+        renderLista();
+        buscaEl.focus();
+
+        function validar() {
+            if (itens.length === 0) return 'Adicione pelo menos um produto.';
+            const justificativa = justificativaEl.value.trim();
+            if (isEntrada) {
+                const compra = subtipoEl.value === 'compra';
+                if (compra && !document.getElementById('hydroMovFornecedor').value.trim()) return 'Compra exige o fornecedor.';
+                if (compra && !document.getElementById('hydroMovNota').value.trim()) return 'Compra exige o número da nota fiscal.';
+                if (ENTRADA_EXIGE_JUSTIFICATIVA.includes(subtipoEl.value) && justificativa.length < MIN_JUSTIFICATIVA) {
+                    return `${TIPOS_ENTRADA[subtipoEl.value]} exige uma descrição de pelo menos 10 caracteres.`;
+                }
+                if (justificativa.length > 0 && justificativa.length < MIN_JUSTIFICATIVA) {
+                    return 'A descrição precisa de pelo menos 10 caracteres (ou deixe em branco).';
+                }
+            } else if (justificativa.length < MIN_JUSTIFICATIVA) {
+                return 'Descreva a saída em pelo menos 10 caracteres.';
+            }
+            for (const item of itens) {
+                const q = numeroDoCampo(item.quantidade);
+                if (q === null || !(q > 0)) return `"${item.name}": informe uma quantidade maior que zero.`;
+                if (item.unit === 'un' && !Number.isInteger(q)) return `"${item.name}": a quantidade em unidades deve ser um número inteiro.`;
+                if (!isEntrada && q > item.saldo) return `"${item.name}": quantidade maior que o saldo (${formatQuantity(item.saldo, item.unit)}).`;
+                if (isEntrada) {
+                    const c = numeroDoCampo(item.custo);
+                    if (Number.isNaN(c) || (c !== null && c < 0)) return `"${item.name}": custo unitário inválido.`;
+                    if (subtipoEl.value === 'compra' && c === null) return `"${item.name}": compra exige o custo unitário.`;
+                    if (item.validade && item.validade < todayIso()) return `"${item.name}": a validade informada já passou.`;
+                }
+            }
+            return null;
+        }
+
+        document.getElementById('hydroModalCancelBtn').addEventListener('click', () => closeModal());
+        confirmBtn.addEventListener('click', async () => {
+            const erro = validar();
+            if (erro) {
+                mostrarErro(erro);
+                return;
+            }
+            mostrarErro('');
+
             if (usingRealApi) {
-                const confirmBtn = document.getElementById('hydroModalConfirmBtn');
+                const corpo = {
+                    tipo: isEntrada ? 'entrada' : 'saida',
+                    subtipo: subtipoEl.value,
+                    justificativa: justificativaEl.value.trim(),
+                    itens: itens.map((item) => {
+                        const linha = { id_produto: item.id, quantidade: numeroDoCampo(item.quantidade) };
+                        if (isEntrada) {
+                            linha.custo_unitario = numeroDoCampo(item.custo);
+                            linha.lote = item.lote.trim();
+                            linha.validade = item.validade;
+                        }
+                        return linha;
+                    }),
+                };
+                if (isEntrada) {
+                    corpo.motivo = document.getElementById('hydroMovMotivo').value;
+                    corpo.fornecedor = document.getElementById('hydroMovFornecedor').value.trim();
+                    corpo.nota_fiscal = document.getElementById('hydroMovNota').value.trim();
+                    corpo.data_documento = todayIso();
+                }
+
                 confirmBtn.disabled = true;
+                confirmBtn.textContent = 'Gravando…';
                 try {
-                    const { produto } = await window.hydraApi('/estoque/movimentacoes', {
-                        method: 'POST',
-                        body: { id_produto: p.id, tipo: isEntrada ? 'entrada' : 'saida', quantidade: qty },
-                    });
-                    Object.assign(p, mapApiProduct(produto));
+                    await window.hydraApi('/estoque/documentos', { method: 'POST', body: corpo });
                 } catch (err) {
-                    showToast(err.message);
+                    mostrarErro(err.message || `Não foi possível gravar a ${rotuloAcao}.`);
                     confirmBtn.disabled = false;
+                    confirmBtn.textContent = `Finalizar ${rotuloAcao}`;
                     return;
                 }
-            } else if (isEntrada) {
-                p.quantity += qty;
+                // Saldo, lote e validade mudam no servidor: recarrega a lista.
+                try {
+                    const { produtos } = await window.hydraApi('/produtos');
+                    products = produtos.map(mapApiProduct);
+                } catch (err) {
+                    showToast('Movimentação gravada. Recarregue a página para ver os saldos novos.');
+                }
             } else {
-                p.quantity -= qty;
+                // Demonstração pública: só altera a lista local.
+                itens.forEach((item) => {
+                    const p = products.find((x) => x.id === item.id);
+                    if (!p) return;
+                    const q = numeroDoCampo(item.quantidade);
+                    p.quantity += isEntrada ? q : -q;
+                });
             }
 
+            const qtdItens = itens.length;
+            itens.length = 0; // lista gravada: fechar não pede mais confirmação
             closeModal();
             refreshAll();
-            showToast(isEntrada ? `Entrada registrada para "${p.name}"` : `Saída registrada para "${p.name}"`);
+            showToast(`${isEntrada ? 'Entrada' : 'Saída'} finalizada: ${qtdItens} ${qtdItens === 1 ? 'item' : 'itens'}`);
             // Uma saída pode criar um alerta (esgotado, abaixo do mínimo):
             // confere já, para o pop-up de alerta (notificacoes.js) avisar.
             if (usingRealApi && window.hydraVerificarAlertas) window.hydraVerificarAlertas();

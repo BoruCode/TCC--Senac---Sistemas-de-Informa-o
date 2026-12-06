@@ -17,6 +17,7 @@ use Hydra\Support\Response;
  *     data_inicio, data_fim  AAAA-MM-DD (obrigatórios, até 366 dias)
  *     busca                  nome, código de barras, PLU ou código do produto (opcional)
  *     categoria              categoria do produto (opcional)
+ *     estoque                abaixo_minimo: só produtos esgotados, no mínimo ou abaixo dele (opcional)
  *     dias_validade          7, 15, 30 ou 60: o que conta como "vencendo" (padrão 30)
  *     tipo                   todas | entrada | saida: filtro da lista de movimentações
  *     pagina                 página da lista de movimentações (25 por página)
@@ -63,7 +64,7 @@ final class RelatorioEstoqueController
 
         $idLoja = (int) $usuario['id_loja'];
         $idFilial = (int) $usuario['id_filial'];
-        $repositorio = new RelatorioEstoqueRepository($idLoja, $idFilial, $filtros['busca'], $filtros['categoria']);
+        $repositorio = new RelatorioEstoqueRepository($idLoja, $idFilial, $filtros['busca'], $filtros['categoria'], $filtros['estoque']);
 
         $completo = ($_GET['completo'] ?? '0') === '1';
         $limite = $completo ? self::LIMITE_PDF : self::POR_PAGINA;
@@ -149,12 +150,13 @@ final class RelatorioEstoqueController
             (int) $usuario['id_loja'],
             (int) $usuario['id_filial'],
             $filtros['busca'],
-            $filtros['categoria']
+            $filtros['categoria'],
+            $filtros['estoque']
         );
         Response::json(['sugestoes' => $repositorio->sugestoes(self::MAX_SUGESTOES)]);
     }
 
-    /** @return array{busca:string,categoria:string,dias_validade:int,tipo:string,pagina:int}|null null quando já respondeu com erro */
+    /** @return array{busca:string,categoria:string,dias_validade:int,tipo:string,pagina:int,estoque:string}|null null quando já respondeu com erro */
     private function filtros(): ?array
     {
         $busca = $_GET['busca'] ?? '';
@@ -162,8 +164,9 @@ final class RelatorioEstoqueController
         $dias = $_GET['dias_validade'] ?? (string) self::DIAS_VALIDADE_PADRAO;
         $tipo = $_GET['tipo'] ?? 'todas';
         $pagina = $_GET['pagina'] ?? '1';
+        $estoque = $_GET['estoque'] ?? '';
 
-        if (!is_string($busca) || !is_string($categoria) || !is_string($dias) || !is_string($tipo) || !is_string($pagina)) {
+        if (!is_string($busca) || !is_string($categoria) || !is_string($dias) || !is_string($tipo) || !is_string($pagina) || !is_string($estoque)) {
             Response::json(['erro' => 'Filtros inválidos.'], 422);
             return null;
         }
@@ -185,6 +188,10 @@ final class RelatorioEstoqueController
             Response::json(['erro' => 'Página inválida.'], 422);
             return null;
         }
+        if (!in_array($estoque, ['', 'abaixo_minimo'], true)) {
+            Response::json(['erro' => 'Situação do estoque inválida.'], 422);
+            return null;
+        }
 
         return [
             'busca' => $busca,
@@ -192,6 +199,7 @@ final class RelatorioEstoqueController
             'dias_validade' => (int) $dias,
             'tipo' => $tipo,
             'pagina' => (int) $pagina,
+            'estoque' => $estoque,
         ];
     }
 

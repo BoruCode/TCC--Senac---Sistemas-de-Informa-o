@@ -17,7 +17,8 @@ use Hydra\Controllers\DocumentoEstoqueController;
  *   - vencendo()       lotes vencidos ou que vencem em até N dias (agora).
  *
  * Tudo é SEMPRE de uma filial só (a da sessão), com os filtros opcionais
- * de produto (nome ou código) e de categoria aplicados a todas as partes.
+ * de produto (nome ou código), de categoria e de situação do estoque
+ * ("abaixo_minimo") aplicados a todas as partes.
  */
 final class RelatorioEstoqueRepository
 {
@@ -27,13 +28,16 @@ final class RelatorioEstoqueRepository
     private int $idFilial;
     private string $busca;
     private string $categoria;
+    /** '' (todos) ou 'abaixo_minimo': só produtos ativos esgotados, no mínimo ou abaixo dele. */
+    private string $estoque;
 
-    public function __construct(int $idLoja, int $idFilial, string $busca = '', string $categoria = '')
+    public function __construct(int $idLoja, int $idFilial, string $busca = '', string $categoria = '', string $estoque = '')
     {
         $this->idLoja = $idLoja;
         $this->idFilial = $idFilial;
         $this->busca = $busca;
         $this->categoria = $categoria;
+        $this->estoque = $estoque;
     }
 
     /** @return string[] categorias dos produtos ativos da filial, para o filtro da tela */
@@ -127,9 +131,74 @@ final class RelatorioEstoqueRepository
      */
     public function porProduto(\DateTimeImmutable $de, \DateTimeImmutable $ate, int $limite): array
     {
+        $linhas = $this->estoque === 'abaixo_minimo'
+            ? $this->porProdutoAbaixoDoMinimo($de, $ate, $limite)
+            : $this->porProdutoComMovimento($de, $ate, $limite);
+
+        return array_map(fn (array $linha): array => [
+            'id_produto' => (int) $linha['id_produto'],
+            'nome' => $linha['nome'],
+            'categoria' => $linha['categoria'],
+            'unidade' => $linha['unidade'],
+            'entradas' => round((float) $linha['entradas'], 3),
+            'vendido' => round((float) $linha['vendido'], 3),
+            'movimentacoes' => (int) $linha['movimentacoes'],
+            'estoque' => round((float) $linha['quantidade'], 3),
+            'estoque_minimo' => round((float) $linha['estoque_minimo'], 3),
+            'situacao_estoque' => $linha['status'] === 'ativo'
+                ? $this->situacaoEstoque((float) $linha['quantidade'], (float) $linha['estoque_minimo'])
+                : 'inativo',
+        ], $linhas);
+    }
+
+    /**
+     * Filtro "Abaixo do mínimo": o que importa é a situação de AGORA, então
+     * o produto aparece mesmo sem nenhuma entrada ou venda no período (com
+     * as colunas zeradas). Sem isto, um produto parado — justamente o que
+     * mais precisa de reposição — sumia da lista.
+     *
+     * @return array<int,array<string,mixed>>
+     */
+    private function porProdutoAbaixoDoMinimo(\DateTimeImmutable $de, \DateTimeImmutable $ate, int $limite): array
+    {
+        [$filtro, $params] = $this->filtroProdutos('pa');
+        $params += [
+            'pa_mloja' => $this->idLoja,
+            'pa_mfilial' => $this->idFilial,
+            'pa_de' => $de->format('Y-m-d 00:00:00'),
+            'pa_fim' => $ate->modify('+1 day')->format('Y-m-d 00:00:00'),
+            'pa_limite' => $limite,
+        ];
+        return $this->consultar(
+            "SELECT p.id_produto, p.nome, p.categoria, p.unidade, p.quantidade, p.estoque_minimo, p.status,
+                    COALESCE(m.entradas, 0) AS entradas,
+                    COALESCE(m.vendido, 0) AS vendido,
+                    COALESCE(m.movimentacoes, 0) AS movimentacoes
+               FROM produtos p
+               LEFT JOIN (
+                    SELECT me.id_produto,
+                           SUM(CASE WHEN me.tipo = 'entrada' AND me.origem <> 'cancelamento_venda' THEN me.quantidade ELSE 0 END) AS entradas,
+                           SUM(CASE WHEN me.tipo = 'saida' AND me.origem = 'venda' THEN me.quantidade ELSE 0 END)
+                             - SUM(CASE WHEN me.tipo = 'entrada' AND me.origem = 'cancelamento_venda' THEN me.quantidade ELSE 0 END) AS vendido,
+                           COUNT(*) AS movimentacoes
+                      FROM movimentacoes_estoque me
+                     WHERE me.id_loja = :pa_mloja AND me.id_filial = :pa_mfilial
+                       AND me.data_movimentacao >= :pa_de AND me.data_movimentacao < :pa_fim
+                     GROUP BY me.id_produto
+               ) m ON m.id_produto = p.id_produto
+              WHERE {$filtro}
+              ORDER BY p.nome ASC
+              LIMIT :pa_limite",
+            $params
+        )->fetchAll();
+    }
+
+    /** @return array<int,array<string,mixed>> */
+    private function porProdutoComMovimento(\DateTimeImmutable $de, \DateTimeImmutable $ate, int $limite): array
+    {
         [$filtro, $params] = $this->filtroMovimentacoes('pp', $de, $ate);
         $params['pp_limite'] = $limite;
-        $linhas = $this->consultar(
+        return $this->consultar(
             "SELECT p.id_produto, p.nome, p.categoria, p.unidade, p.quantidade, p.estoque_minimo, p.status,
                     SUM(CASE WHEN m.tipo = 'entrada' AND m.origem <> 'cancelamento_venda' THEN m.quantidade ELSE 0 END) AS entradas,
                     SUM(CASE WHEN m.tipo = 'saida' AND m.origem = 'venda' THEN m.quantidade ELSE 0 END)
@@ -148,21 +217,6 @@ final class RelatorioEstoqueRepository
               LIMIT :pp_limite",
             $params
         )->fetchAll();
-
-        return array_map(fn (array $linha): array => [
-            'id_produto' => (int) $linha['id_produto'],
-            'nome' => $linha['nome'],
-            'categoria' => $linha['categoria'],
-            'unidade' => $linha['unidade'],
-            'entradas' => round((float) $linha['entradas'], 3),
-            'vendido' => round((float) $linha['vendido'], 3),
-            'movimentacoes' => (int) $linha['movimentacoes'],
-            'estoque' => round((float) $linha['quantidade'], 3),
-            'estoque_minimo' => round((float) $linha['estoque_minimo'], 3),
-            'situacao_estoque' => $linha['status'] === 'ativo'
-                ? $this->situacaoEstoque((float) $linha['quantidade'], (float) $linha['estoque_minimo'])
-                : 'inativo',
-        ], $linhas);
     }
 
     /**
@@ -464,6 +518,11 @@ final class RelatorioEstoqueRepository
         if ($this->categoria !== '') {
             $sql .= " AND p.categoria = :{$prefixo}_categoria";
             $params["{$prefixo}_categoria"] = $this->categoria;
+        }
+        if ($this->estoque === 'abaixo_minimo') {
+            // Mesma regra de emFalta(): esgotado, no mínimo ou abaixo dele.
+            $sql .= " AND p.status = 'ativo'"
+                . " AND (p.quantidade <= 0 OR (p.estoque_minimo > 0 AND p.quantidade <= p.estoque_minimo))";
         }
         return [$sql, $params];
     }

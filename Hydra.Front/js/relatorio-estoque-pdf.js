@@ -211,6 +211,7 @@
         const filtros = [];
         if (config.busca) filtros.push(`produto "${config.busca}"`);
         if (config.categoria) filtros.push(`categoria ${config.categoria}`);
+        if (config.estoque === 'abaixo_minimo') filtros.push('só abaixo do mínimo');
         if (!tudo && mostrar.movimentacoes && tipo !== 'todas') filtros.push(tipo === 'entrada' ? 'só entradas' : 'só saídas');
         if (filtros.length) {
             escrever(`Filtros: ${filtros.join(' · ')}`, MARGEM, y, { tamanho: 9.5, cor: CINZA });
