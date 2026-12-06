@@ -938,8 +938,6 @@
         transferencia: 'Transferência entre filiais',
         devolucao_fornecedor: 'Devolução ao fornecedor',
     };
-    // Mesma regra do back-end para a justificativa da saída.
-    const MIN_JUSTIFICATIVA = 10;
 
     function opcoesHtml(mapa, selecionado) {
         return Object.entries(mapa)
@@ -974,10 +972,6 @@
         <div class="hydro-form-group">
           <label for="hydroMovSubtipo">Motivo da saída *</label>
           <select id="hydroMovSubtipo">${opcoesHtml(MOTIVOS_SAIDA, 'vencimento')}</select>
-        </div>
-        <div class="hydro-form-group">
-          <label for="hydroMovJustificativa">Justificativa * <span class="hydro-edit-opcional">(mínimo 10 caracteres)</span></label>
-          <textarea id="hydroMovJustificativa" rows="2" maxlength="500" placeholder="Ex.: Produtos vencidos retirados da gôndola na conferência da manhã."></textarea>
         </div>
         <p class="hydro-edit-ajuda"><strong>Venda não entra aqui.</strong> A baixa de venda é feita pelo Caixa; esta tela registra só as saídas manuais.</p>`;
 
@@ -1050,7 +1044,6 @@
         const buscaEl = document.getElementById('hydroMovBusca');
         const confirmBtn = document.getElementById('hydroModalConfirmBtn');
         const subtipoEl = document.getElementById('hydroMovSubtipo');
-        const justificativaEl = document.getElementById('hydroMovJustificativa');
 
         function mostrarErro(mensagem) {
             erroEl.textContent = mensagem || '';
@@ -1378,9 +1371,6 @@
 
         function validar() {
             if (itens.length === 0) return 'Adicione pelo menos um produto.';
-            if (!isEntrada && justificativaEl.value.trim().length < MIN_JUSTIFICATIVA) {
-                return 'Descreva a saída em pelo menos 10 caracteres.';
-            }
             for (const item of itens) {
                 const q = numeroDoCampo(item.quantidade);
                 if (q === null || !(q > 0)) return `"${item.name}": informe uma quantidade maior que zero.`;
@@ -1408,7 +1398,8 @@
                 const corpo = {
                     tipo: isEntrada ? 'entrada' : 'saida',
                     subtipo: isEntrada ? 'entrada_manual' : subtipoEl.value,
-                    justificativa: isEntrada ? '' : justificativaEl.value.trim(),
+                    // Saída sem justificativa: o motivo escolhido já diz o porquê.
+                    justificativa: '',
                     itens: itens.map((item) => {
                         const linha = { id_produto: item.id, quantidade: numeroDoCampo(item.quantidade) };
                         if (isEntrada) {

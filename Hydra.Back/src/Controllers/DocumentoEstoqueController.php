@@ -340,15 +340,14 @@ final class DocumentoEstoqueController
         if (!isset(self::MOTIVOS_SAIDA[$subtipo])) {
             return ['erro' => 'Escolha o motivo da saída', 'campo' => 'subtipo'];
         }
+        // Justificativa opcional: a tela de Estoque pede só o motivo, que já
+        // diz o porquê da saída (vencimento, perda...).
         $justificativa = $this->texto($dados['justificativa'] ?? '', 500);
-        if (mb_strlen($justificativa) < self::MIN_JUSTIFICATIVA) {
-            return ['erro' => 'Descreva a saída em pelo menos 10 caracteres', 'campo' => 'justificativa'];
-        }
         return [
             'tipo' => 'saida',
             'subtipo' => $subtipo,
             'motivo' => null,
-            'justificativa' => $justificativa,
+            'justificativa' => $justificativa !== '' ? $justificativa : null,
             'fornecedor' => null,
             'nota_fiscal' => null,
             'data_documento' => date('Y-m-d'),
