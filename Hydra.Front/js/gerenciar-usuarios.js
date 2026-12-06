@@ -391,7 +391,6 @@
           <span class="hydro-cargo-select-hint">As permissões do usuário vêm do cargo — crie ou ajuste cargos na tela <a href="cargos.html">Cargos</a>.</span>
         </div>
         ${filiaisFieldHtml(filiaisDisponiveis.length === 1 ? [filiaisDisponiveis[0].id_filial] : [])}
-        ${senhaAutorizacaoFieldHtml(null)}
       `,
             footerHtml: `
         <button class="hydro-btn hydro-btn-outline hydro-btn-sm" id="hydroModalCancelBtn">Cancelar</button>
@@ -399,7 +398,6 @@
       `,
             onMount: () => {
                 ligarFiliaisAoCargo(document.getElementById('hydroNewCargo'));
-                ligarSenhaAutorizacao();
                 if (!window.HydraPasswordRules) return;
                 window.HydraPasswordRules.ligarChecklist(
                     document.getElementById('hydroNewSenha'),
@@ -434,14 +432,10 @@
                 showToast('Selecione um cargo');
                 return;
             }
-            const senhaAutorizacao = document.getElementById('hydroSenhaAutorizacao').value;
-            const erroAut = erroSenhaAutorizacao(senhaAutorizacao);
-            if (erroAut) {
-                showToast(erroAut);
-                return;
-            }
-
-            const body = comFiliais({ nome, email, senha, id_cargo: idCargo, senha_autorizacao: senhaAutorizacao });
+            // A senha de autorização (cancelar venda) não é pedida no cadastro:
+            // o administrador cadastra depois, em "Editar", só para quem
+            // deve autorizar cancelamentos.
+            const body = comFiliais({ nome, email, senha, id_cargo: idCargo });
             if (!body) return;
 
             try {
