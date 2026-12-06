@@ -1276,7 +1276,7 @@ body {
 }
 
 .hydro-mov-tabela input[data-campo="custo"] { width: 82px; }
-.hydro-mov-tabela input[data-campo="lote"] { width: 128px; }
+.hydro-mov-tabela input[data-campo="lote"] { width: 138px; }
 .hydro-mov-tabela input[data-campo="validade"] { width: 132px; }
 
 .hydro-mov-qtd {
@@ -1801,4 +1801,21 @@ body {
 .hydro-lotes-tabela td.hydro-lotes-num,
 .hydro-lotes-tabela td:last-child {
     white-space: nowrap;
+}
+
+/* Lote em branco: o número da entrada aparece no campo, em cinza, para não
+   ser confundido com um lote digitado. */
+.hydro-mov-tabela input[data-campo="lote"]::placeholder {
+    color: var(--muted-soft);
+    opacity: 1;
+}
+
+.hydro-mov-nota-lote {
+    margin: 8px 0 0;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+.hydro-mov-nota-lote strong {
+    color: var(--navy-900);
 }

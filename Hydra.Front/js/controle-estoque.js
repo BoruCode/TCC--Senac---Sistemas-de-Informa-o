@@ -959,6 +959,8 @@
         const rotuloAcao = isEntrada ? 'entrada' : 'saída';
         // Itens da lista: { id, name, unit, saldo, category, quantidade, custo, lote, validade }
         const itens = [];
+        // Prévia do número desta entrada: é o lote dos itens com o campo em branco.
+        let loteAutomatico = '';
 
         // Entrada: só o motivo (sem tipo, fornecedor, nota nem descrição). O
         // back-end grava como "entrada_manual", que não exige esses campos.
@@ -1104,7 +1106,7 @@
                 const excede = !isEntrada && Number(numeroDoCampo(item.quantidade)) > item.saldo;
                 const camposEntrada = isEntrada ? `
                 <td><input type="text" inputmode="decimal" class="hydro-mov-input" data-i="${i}" data-campo="custo" value="${escapeHtml(item.custo)}" placeholder="0,00" aria-label="Custo unitário de ${escapeHtml(item.name)}"></td>
-                <td><input type="text" class="hydro-mov-input" data-i="${i}" data-campo="lote" maxlength="50" value="${escapeHtml(item.lote)}" placeholder="Automático" aria-label="Lote de ${escapeHtml(item.name)}"></td>
+                <td><input type="text" class="hydro-mov-input" data-i="${i}" data-campo="lote" maxlength="50" value="${escapeHtml(item.lote)}" placeholder="${escapeHtml(loteAutomatico || 'Automático')}" title="Em branco, o lote recebe o número desta entrada${loteAutomatico ? ` (${escapeHtml(loteAutomatico)})` : ''}" aria-label="Lote de ${escapeHtml(item.name)}"></td>
                 <td><input type="date" class="hydro-mov-input" data-i="${i}" data-campo="validade" value="${escapeHtml(item.validade)}" min="${todayIso()}" aria-label="Validade de ${escapeHtml(item.name)}"></td>` : '';
                 const sugerido = isEntrada && item.sugestao
                     && item.lote === item.sugestao.lote && item.validade === item.sugestao.validade;
@@ -1134,8 +1136,29 @@
               }).join('')}
             </tbody>
           </table>
-        </div>`;
+        </div>
+        ${isEntrada ? `<p class="hydro-mov-nota-lote" id="hydroMovNotaLote">${textoNotaLote()}</p>` : ''}`;
             renderResumo();
+        }
+
+        /* Lote em branco recebe o número desta entrada (ENT-AAAA-NNNNN). O
+           número vem de uma prévia do servidor (não reserva): se outra
+           entrada for gravada antes, esta fica com o seguinte — o servidor
+           é quem decide na hora de gravar. */
+        function textoNotaLote() {
+            return loteAutomatico
+                ? `Lote em branco recebe o número desta entrada: <strong>${escapeHtml(loteAutomatico)}</strong>. Para produto com lote na embalagem, digite o do fabricante.`
+                : 'Lote em branco recebe o número desta entrada, gerado ao finalizar. Para produto com lote na embalagem, digite o do fabricante.';
+        }
+
+        function aplicarLoteAutomatico(numero) {
+            loteAutomatico = numero || '';
+            listaEl.querySelectorAll('input[data-campo="lote"]').forEach((campo) => {
+                campo.placeholder = loteAutomatico || 'Automático';
+                campo.title = `Em branco, o lote recebe o número desta entrada${loteAutomatico ? ` (${loteAutomatico})` : ''}`;
+            });
+            const nota = document.getElementById('hydroMovNotaLote');
+            if (nota) nota.innerHTML = textoNotaLote();
         }
 
         function adicionarProduto(produto, opcoes = {}) {
@@ -1342,6 +1365,16 @@
 
         renderLista();
         buscaEl.focus();
+
+        if (isEntrada) {
+            if (usingRealApi) {
+                window.hydraApi('/estoque/documentos/proximo-numero?tipo=entrada')
+                    .then(({ numero }) => aplicarLoteAutomatico(numero))
+                    .catch(() => { /* sem prévia: fica "Automático" e o servidor numera ao gravar */ });
+            } else {
+                aplicarLoteAutomatico(`ENT-${new Date().getFullYear()}-00001`); // demonstração
+            }
+        }
 
         function validar() {
             if (itens.length === 0) return 'Adicione pelo menos um produto.';
