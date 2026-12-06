@@ -172,7 +172,7 @@ final class LoteRepository
     /** @return array<int,array<string,mixed>> lotes do produto em ordem FEFO */
     public function lotesDoProduto(int $idProduto, bool $travar = false): array
     {
-        $sql = 'SELECT id_lote, id_produto, codigo, validade, quantidade, custo_unitario
+        $sql = 'SELECT id_lote, id_produto, codigo, validade, quantidade, custo_unitario, data_criacao
                   FROM lotes WHERE id_produto = :id ORDER BY ' . self::ORDEM_FEFO;
         if ($travar) {
             $sql .= ' FOR UPDATE';

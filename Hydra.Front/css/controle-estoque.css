@@ -986,6 +986,169 @@ body {
     width: auto;
 }
 
+/* Entrada: lote e validade vieram sugeridos (perecível) e ainda não foram conferidos. */
+.hydro-mov-produto .hydro-mov-sugestao {
+    font-weight: 600;
+    color: var(--amber);
+}
+
+/* ============ Ver detalhes: lotes do produto ============ */
+.hydro-lotes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+}
+
+.hydro-lotes h3 {
+    margin: 0;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.hydro-lotes-scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+}
+
+.hydro-lotes-tabela {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.hydro-lotes-tabela th {
+    padding: 8px 12px;
+    background: var(--soft, #f1f3f9);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.hydro-lotes-tabela td {
+    padding: 9px 12px;
+    border-top: 1px solid var(--border);
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.hydro-lotes-tabela strong {
+    color: var(--navy-900);
+}
+
+.hydro-lotes-tabela .hydro-lotes-num {
+    text-align: right;
+}
+
+.hydro-lotes-muted {
+    color: var(--muted);
+}
+
+.hydro-lotes-info {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+}
+
+/* Busca + filtros (categoria, situação, validade) na mesma linha. */
+.hydro-mov-filtros {
+    display: grid;
+    grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr));
+    gap: 12px;
+    align-items: end;
+}
+
+.hydro-mov-filtros > .hydro-form-group {
+    min-width: 0;
+}
+
+/* Produtos que combinam com os filtros, para adicionar à lista. */
+.hydro-mov-resultados {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--soft, #f1f3f9);
+    overflow: hidden;
+}
+
+.hydro-mov-resultados-topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.hydro-mov-resultados-topo strong {
+    color: var(--navy-900);
+}
+
+.hydro-mov-resultados-acoes {
+    display: flex;
+    gap: 8px;
+}
+
+.hydro-mov-resultados-acoes .hydro-btn,
+.hydro-mov-resultados-lista .hydro-btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+}
+
+.hydro-mov-resultados .hydro-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.hydro-mov-resultados-lista {
+    max-height: 220px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+    background: var(--card, #fff);
+}
+
+.hydro-mov-resultados-lista li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+}
+
+.hydro-mov-resultados-lista .hydro-mov-produto {
+    flex: 1;
+    min-width: 0;
+}
+
+.hydro-mov-resultados-vazio {
+    margin: 0;
+    padding: 14px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--muted);
+}
+
+@media (max-width: 760px) {
+    .hydro-mov-filtros {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .hydro-mov-filtro-busca {
+        grid-column: 1 / -1;
+    }
+}
+
 /* O campo de busca usa o visual de .hydro-search, não o de .hydro-form-group. */
 .hydro-form-group .hydro-mov-busca input {
     padding: 2px 0;
@@ -1112,8 +1275,8 @@ body {
     border-color: var(--navy-active);
 }
 
-.hydro-mov-tabela input[data-campo="custo"] { width: 88px; }
-.hydro-mov-tabela input[data-campo="lote"] { width: 100px; }
+.hydro-mov-tabela input[data-campo="custo"] { width: 82px; }
+.hydro-mov-tabela input[data-campo="lote"] { width: 128px; }
 .hydro-mov-tabela input[data-campo="validade"] { width: 132px; }
 
 .hydro-mov-qtd {
@@ -1608,4 +1771,34 @@ body {
 .hydro-ic-tag {
     -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/%3E%3Ccircle cx='7' cy='7' r='1.5'/%3E%3C/svg%3E");
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z'/%3E%3Ccircle cx='7' cy='7' r='1.5'/%3E%3C/svg%3E");
+}
+
+/* ".hydro-stock table" dá 820 px mínimos à tabela principal do Estoque;
+   as tabelas dentro das janelas (lotes e itens da entrada/saída) se
+   ajustam à largura da janela. */
+.hydro-stock .hydro-lotes-tabela,
+.hydro-stock .hydro-mov-tabela {
+    min-width: 0;
+}
+
+/* Ver detalhes: largura para a tabela de lotes (5 colunas) sem rolagem lateral. */
+.hydro-modal.hydro-modal--detalhes {
+    max-width: 700px;
+}
+
+.hydro-lotes-tabela .hydro-badge {
+    margin-left: 4px;
+    padding: 2px 8px;
+    font-size: 11px;
+}
+
+/* Os selos ("sai primeiro", "Vence em breve") descem para a linha de
+   baixo em vez de alargar a tabela; números e datas não quebram. */
+.hydro-lotes-tabela td {
+    white-space: normal;
+}
+
+.hydro-lotes-tabela td.hydro-lotes-num,
+.hydro-lotes-tabela td:last-child {
+    white-space: nowrap;
 }

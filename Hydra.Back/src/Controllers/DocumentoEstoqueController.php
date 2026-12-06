@@ -26,13 +26,22 @@ final class DocumentoEstoqueController
         'devolucao_cliente' => 'Devolução de cliente',
         'transferencia' => 'Transferência entre filiais',
         'ajuste_inventario' => 'Ajuste de inventário',
+        // Entrada da tela de Estoque, que pede só o motivo e os itens (sem
+        // tipo, fornecedor, nota nem descrição). Não exige nada além disso.
+        'entrada_manual' => 'Entrada de estoque',
     ];
     public const MOTIVOS_ENTRADA = [
         'reposicao_programada' => 'Reposição programada',
         'compra_emergencial' => 'Compra emergencial',
         'devolucao_cliente' => 'Devolução de cliente',
         'transferencia_filial' => 'Transferência entre filiais',
-        'correcao_inventario' => 'Correção de inventário',
+        'correcao_inventario' => 'Ajuste de contagem do estoque',
+    ];
+    /**
+     * Motivos que não são mais oferecidos nem aceitos em entradas novas,
+     * mas continuam com nome para as entradas antigas (Relatório).
+     */
+    public const MOTIVOS_ENTRADA_ANTIGOS = [
         'bonificacao' => 'Bonificação do fornecedor',
         'outro' => 'Outro',
     ];
@@ -63,10 +72,17 @@ final class DocumentoEstoqueController
     /**
      * GET /api/estoque/lotes?id_produto=N
      * Lotes do produto em ordem FEFO, já reconciliados com o saldo atual.
+     *
+     * Basta consultar o estoque: a tela "Ver detalhes" mostra os lotes a
+     * quem só consulta. A reconciliação (sincronizar) não muda o saldo do
+     * produto — só redistribui entre os lotes o que a próxima operação
+     * redistribuiria de qualquer jeito. O custo de compra do lote só vai
+     * para quem gerencia produtos.
      */
     public function lotes(): void
     {
-        $user = Auth::requirePermissionNaFilial('estoque.lancar');
+        $user = Auth::requirePermissionNaFilial('estoque.consultar');
+        $verCusto = Auth::can('produtos.gerenciar');
         $produto = $this->produtos->findInFilial((int) ($_GET['id_produto'] ?? 0), $user['id_filial']);
         if ($produto === null) {
             Response::json(['erro' => 'Produto não encontrado'], 404);
@@ -90,7 +106,8 @@ final class DocumentoEstoqueController
                 'codigo' => $l['codigo'],
                 'validade' => $l['validade'],
                 'quantidade' => (float) $l['quantidade'],
-                'custo_unitario' => $l['custo_unitario'] !== null ? (float) $l['custo_unitario'] : null,
+                'custo_unitario' => $verCusto && $l['custo_unitario'] !== null ? (float) $l['custo_unitario'] : null,
+                'recebido_em' => $l['data_criacao'] ?? null,
             ], $lotes),
         ]);
     }
@@ -281,7 +298,11 @@ final class DocumentoEstoqueController
     /** @param array<string,mixed> $dados */
     private function validarCabecalhoEntrada(array $dados): array
     {
+        // Sem tipo informado: entrada simples (só motivo e itens).
         $subtipo = (string) ($dados['subtipo'] ?? '');
+        if ($subtipo === '') {
+            $subtipo = 'entrada_manual';
+        }
         if (!isset(self::TIPOS_ENTRADA[$subtipo])) {
             return ['erro' => 'Escolha o tipo de entrada', 'campo' => 'subtipo'];
         }

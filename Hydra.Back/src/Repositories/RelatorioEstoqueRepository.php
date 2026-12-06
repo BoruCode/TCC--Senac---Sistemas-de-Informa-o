@@ -253,7 +253,7 @@ final class RelatorioEstoqueRepository
                     p.nome, p.categoria, p.unidade,
                     u.nome AS responsavel,
                     v.numero_venda,
-                    d.numero AS documento, d.subtipo, d.nota_fiscal, d.fornecedor,
+                    d.numero AS documento, d.subtipo, d.motivo, d.nota_fiscal, d.fornecedor,
                     l.codigo AS lote
                FROM movimentacoes_estoque m
                JOIN produtos p ON p.id_produto = m.id_produto
@@ -466,7 +466,11 @@ final class RelatorioEstoqueRepository
                 . ' cancelada (voltou ao estoque)',
             'estorno' => 'Estorno de documento',
             'documento' => $entrada
-                ? (DocumentoEstoqueController::TIPOS_ENTRADA[$linha['subtipo']] ?? 'Entrada de estoque')
+                // Entrada simples (só motivo): o motivo diz mais que "Entrada de estoque".
+                ? ($linha['subtipo'] === 'entrada_manual'
+                        && isset((DocumentoEstoqueController::MOTIVOS_ENTRADA + DocumentoEstoqueController::MOTIVOS_ENTRADA_ANTIGOS)[$linha['motivo'] ?? ''])
+                    ? (DocumentoEstoqueController::MOTIVOS_ENTRADA + DocumentoEstoqueController::MOTIVOS_ENTRADA_ANTIGOS)[$linha['motivo']]
+                    : (DocumentoEstoqueController::TIPOS_ENTRADA[$linha['subtipo']] ?? 'Entrada de estoque'))
                 : (DocumentoEstoqueController::MOTIVOS_SAIDA[$linha['subtipo']] ?? 'Saída de estoque'),
             default => $entrada ? 'Entrada' : 'Saída',
         };
